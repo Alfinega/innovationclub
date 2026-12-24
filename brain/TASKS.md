@@ -52,3 +52,9 @@ Amendment, 2026-12-24: T-2026-12-24-18 is built and in the preview. It waits for
 | T-2026-12-24-19 | Add the four live class keys in Vercel, for Preview and Production | Owner | Open |
 | T-2026-12-24-20 | One real class in the preview with two phones, one of them on mobile data | Owner and builder | Waits for T-19 |
 | T-2026-12-24-21 | Say whether live classes go live | Owner | Waits for T-20 |
+
+Amendment, 2026-12-24: T-2026-12-24-16 is built and in a preview.
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-22 | Look at the new design on a phone and a computer, then say whether it goes live | Owner | Open |

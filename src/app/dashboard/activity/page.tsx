@@ -11,8 +11,8 @@ export default async function ActivityPage() {
   const list = await db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 200, include: { user: { select: { name: true } } } });
   return (
     <>
-      <PageHead label="Activity" title="Who changed what">The last 200 changes to accounts, marks, money and teams.</PageHead>
-      <Table head={["When", "Who", "What", "Details"]} empty="Nothing recorded yet" rows={list.map((a) => ({ key: a.id, cells: [<span key="t" className="whitespace-nowrap">{showTime(a.createdAt)}</span>, a.user?.name ?? "The system", words(a.action), <span key="d" className="break-all font-mono text-xs text-ink-faint">{a.detail ? Object.entries(a.detail as object).map(([k, v]) => `${k}: ${v}`).join(", ") : ""}</span>] }))} />
+      <PageHead title="Activity">The last 200 changes to accounts, marks, money and teams.</PageHead>
+      <Table head={["When", "Who", "What", "Details"]} empty="Nothing recorded yet" rows={list.map((a) => ({ key: a.id, cells: [<span key="t" className="whitespace-nowrap">{showTime(a.createdAt)}</span>, a.user?.name ?? "The system", words(a.action), <span key="d" className="break-all font-mono text-sm text-ink-faint">{a.detail ? Object.entries(a.detail as object).map(([k, v]) => `${k}: ${v}`).join(", ") : ""}</span>] }))} />
     </>
   );
 }

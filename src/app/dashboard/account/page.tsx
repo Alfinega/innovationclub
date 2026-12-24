@@ -12,10 +12,10 @@ export default async function AccountPage() {
   const rows: [string, string | undefined | null][] = [["Name", me.name], ["Username", me.username], ["Email", me.email], ["Role", ROLES[me.role]], ["School", me.school?.name], ["Class", me.student?.className]];
   return (
     <div className="max-w-xl space-y-6">
-      <PageHead label="Account" title="Your details" />
+      <PageHead title="Account" />
       <Card>
-        <dl className="divide-y divide-line text-sm">{rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-ink-faint">{k}</dt><dd>{v}</dd></div>)}</dl>
-        <p className="mt-4 text-xs text-ink-faint">Something wrong here? Ask your patron or the club admin to change it.</p>
+        <dl className="divide-y divide-line">{rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-ink-faint">{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p className="mt-4 text-sm text-ink-faint">Something wrong here? Ask your patron or the club admin to change it.</p>
       </Card>
       <Card title="Change your password">
         <ActionForm action={changePassword} submit="Change password">

@@ -60,3 +60,13 @@
 | D-2026-12-24-29 | Students never send video, and send sound only while staff allow it. They see each other as a first name and one initial | They are children. There is no private picture or call between them |
 | D-2026-12-24-30 | Picture and sound are not recorded. Chat is kept with the session, and staff can read it afterwards, hidden messages too | Someone must be able to look into a complaint |
 | D-2026-12-24-31 | Only `/class/...` may use the camera, the microphone or the screen. Links to it load the page afresh, because a browser keeps the rights of the page it first opened | Every other page stays locked, as before |
+
+## Amendment, 2026-12-24, the new design
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-32 | The 3D scene is a hill climbed in six terraces. It replaces the Babylon scene, and the design note that made that one "core identity" | Makindye is a hill, and the club is a climb in six steps. The scene now says what the club does without reading |
+| D-2026-12-24-33 | The hill is drawn with our own small WebGL code, over a still picture that shows first. Weak phones, data saver, slow links, reduced motion and browsers without 3D keep the picture | Most visitors are on phones and pay for data |
+| D-2026-12-24-34 | Light colours first, dark by the device or by choice | It is read outdoors. The dark page looked like many others |
+| D-2026-12-24-35 | Home pages lead with the next thing to do, and numbers come after | Numbers told people how they stood, not what to do |
+| D-2026-12-24-36 | Gold is only for points and demo day, blue means "you can press this" | A colour that means one thing can be read at a glance |

@@ -20,12 +20,9 @@ export default async function RegisterPage() {
   return (
     <>
       <Navbar />
-      <main className="mx-auto max-w-3xl px-6 py-16">
-        <p className="font-mono text-xs uppercase tracking-wider text-ink-faint">Register</p>
-        <h1 className="mt-2 font-display text-4xl font-extrabold sm:text-5xl">
-          Join Innovation Club.<br /><span className="text-brand">A few steps away.</span>
-        </h1>
-        <p className="mb-10 mt-4 text-ink-faint">Fill in your details. Your patron checks them, then gives you a username and a one-time code to sign in.</p>
+      <main id="main" className="mx-auto max-w-3xl px-5 pt-10 sm:px-6 sm:pt-16">
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Join Innovation Club</h1>
+        <p className="mb-8 mt-4 max-w-2xl text-lg text-ink-muted">Fill in your details. Your patron checks them, then gives you a username and a one-time code to sign in. Only the boxes with a star have to be filled in.</p>
 
         <ActionForm action={register} submit="Send my registration" keep className="space-y-6">
           <div className="grid gap-5 sm:grid-cols-2">
@@ -46,7 +43,7 @@ export default async function RegisterPage() {
           </div>
           <div className="absolute -left-[9999px]" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
           <Check label="My details are correct and I agree to the terms of participation" name="agree" required />
-          <p className="text-sm text-ink-faint">Read the <Link href="/terms" className={linkClass}>terms of participation</Link>.</p>
+          <p className="text-ink-faint">Read the <Link href="/terms" className={linkClass}>terms of participation</Link>.</p>
         </ActionForm>
       </main>
       <Footer />

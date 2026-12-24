@@ -37,3 +37,7 @@ To update Python: change the version in `package.json`, then `PYTHON_BUILD` and 
 ## Amendment, 2026-12-24, live classes
 
 `/class/[id]` is a page of its own, outside the dashboard frame. It asks `/api/class/[id]` for everything, about every 3 seconds for staff and 5 for students. `live-rules.ts` reads each request and holds the rules, `live.ts` checks the person and changes the database, and `realtime.ts` talks to Cloudflare Realtime with the keys. Media goes between the browser and Cloudflare, never through this site. A person's place is a row in `live_seats`; each join writes a new `visit`, so an older tab stops speaking for them.
+
+## Amendment, 2026-12-24, the front page scene
+
+`src/components/hill/model.ts` holds the shapes, `scene.ts` draws them with plain WebGL and only while something moves, and `Hill.tsx` shows the still picture first and starts the scene when the page is quiet. No 3D package is used any more.

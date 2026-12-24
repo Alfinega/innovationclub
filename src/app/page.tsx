@@ -1,171 +1,118 @@
 import Link from "next/link";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
-import Hero from "@/components/hero/Hero";
+import Hill from "@/components/hill/Hill";
+import { CURRICULUM } from "@/lib/curriculum";
+import { buttonClass, linkClass, secondButtonClass } from "@/components/ui";
 
-const MARQUEE = [
-  "Computer Fundamentals", "Web Foundations", "HTML & CSS", "JavaScript",
-  "Databases", "Python", "Desktop Apps", "Flutter & Dart", "Mobile Apps",
-  "Git & GitHub", "AI Tools", "Live Deployment",
-];
-
-const TRIMESTERS = [
-  { n: "01", t: "Computer Fundamentals & Web Foundations", d: "Hardware and operating systems in programmer terms, real office automation, then HTML and CSS as engineering. Every student ships a live site to GitHub Pages — loadable on any phone, not localhost." },
-  { n: "02", t: "Web App Development & Databases", d: "JavaScript, DOM manipulation, and real data. Students connect a working app to a database — the first project a non-technical visitor can actually use, not just look at." },
-  { n: "03", t: "Desktop App Development & Python", d: "Python from first principles through Tkinter GUIs — reading and writing real files, debugging, and documenting like a professional, not just making it run once." },
-  { n: "04", t: "Mobile App Development & Flutter", d: "Dart and Flutter, multi-screen navigation, and deployment to real devices — an app installed on the students' own phones, not a simulator screenshot." },
-  { n: "05", t: "Computing Fundamentals to Advanced", d: "OS administration, hardware maintenance, Linux, and networking — the infrastructure layer behind everything built in the first four trimesters." },
-  { n: "06", t: "AI & Business Communication", d: "AI tools and APIs, prompt engineering, business writing, and pitching — the capstone trimester, presented live to parents and guests at demo day." },
-];
-
-const WHY = [
-  { n: "01", t: "Engineering framing from session one", d: "CPU and RAM in programmer terms. A spreadsheet formula as a function with arguments. A cell reference as a variable. Students think like developers before they write their first program." },
-  { n: "02", t: "Every trimester ends in public", d: "GUI-based, demonstrable projects presented to parents and guests on live, hosted URLs — never a mock-up, never localhost." },
-  { n: "03", t: "Professional practice throughout", d: "Git, documentation, deployment, and presentation are embedded in every trimester — not saved for a final unit." },
-  { n: "04", t: "Built by a working agency", d: "Alffy (Alfinega) is a working digital agency in Kampala. The tools, the standards, and the instructors come from live client work." },
-];
+const wide = "mx-auto max-w-6xl px-5 sm:px-6";
+const big = "text-3xl font-bold sm:text-4xl";
 
 export default function HomePage() {
   return (
     <>
       <Navbar />
-      <main>
-        {/* Hero */}
-        <section className="max-w-6xl mx-auto px-6 pt-20 pb-14">
-          <p className="font-[family-name:var(--font-mono)] text-xs text-ink-faint tracking-wider">
-            Makindye, Kampala, Uganda · An Alffy (Alfinega) initiative
-          </p>
-          <h1 className="font-[family-name:var(--font-display)] font-extrabold text-4xl sm:text-6xl leading-[1.05] mt-4">
-            Learn to build
-            <br />
-            <span className="text-brand">real software.</span>
-          </h1>
-          <p className="text-ink-muted mt-6 max-w-xl text-lg font-light">
-            An advanced ICT and software development programme for secondary school students —
-            six trimesters from computer fundamentals to mobile apps and AI, taught to
-            vocational-grade standards.
-          </p>
-          <div className="flex gap-3 mt-8">
-            <Link href="/register" className="bg-brand hover:bg-brand-dim transition-colors px-6 py-3 rounded-lg font-medium">
-              Register now
-            </Link>
-            <Link href="/#programme" className="border border-line hover:border-ink-faint transition-colors px-6 py-3 rounded-lg font-medium">
-              The programme
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 mt-14 border-t border-line pt-8">
-            <div><p className="font-[family-name:var(--font-display)] font-bold text-2xl">6</p><p className="text-xs text-ink-faint mt-1">Trimesters</p></div>
-            <div><p className="font-[family-name:var(--font-display)] font-bold text-2xl">S1–S6</p><p className="text-xs text-ink-faint mt-1">Open to all levels</p></div>
-            <div><p className="font-[family-name:var(--font-display)] font-bold text-2xl">Live</p><p className="text-xs text-ink-faint mt-1">Hosted demo days</p></div>
-            <div><p className="font-[family-name:var(--font-display)] font-bold text-2xl text-gold">3</p><p className="text-xs text-ink-faint mt-1">Languages mastered</p></div>
-          </div>
-        </section>
-
-        {/* 3D signature */}
-        <section className="max-w-6xl mx-auto px-6">
-          <Hero />
-        </section>
-
-        {/* Marquee */}
-        <div className="border-y border-line mt-14 py-4 overflow-hidden">
-          <div className="marquee-track flex gap-6 whitespace-nowrap w-max">
-            {[...MARQUEE, ...MARQUEE].map((item, i) => (
-              <span key={i} className="font-[family-name:var(--font-mono)] text-sm text-ink-faint flex items-center gap-6">
-                {item} <span className="text-brand">✦</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Programme */}
-        <section id="programme" className="max-w-6xl mx-auto px-6 pt-20">
-          <p className="font-[family-name:var(--font-mono)] text-xs text-ink-faint tracking-wider">02 / The Programme</p>
-          <h2 className="font-[family-name:var(--font-display)] font-bold text-3xl sm:text-4xl mt-3">
-            Six trimesters.
-            <br />
-            <span className="text-brand">One clear path.</span>
-          </h2>
-          <div className="grid sm:grid-cols-2 gap-4 mt-10">
-            {TRIMESTERS.map((tri) => (
-              <div key={tri.n} className="border border-line bg-surface rounded-xl p-6 hover:border-ink-faint transition-colors">
-                <span className="font-[family-name:var(--font-mono)] text-brand text-sm">{tri.n}</span>
-                <h3 className="font-[family-name:var(--font-display)] font-bold mt-2">{tri.t}</h3>
-                <p className="text-sm text-ink-faint mt-2 leading-relaxed">{tri.d}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Why */}
-        <section className="max-w-6xl mx-auto px-6 pt-20">
-          <p className="font-[family-name:var(--font-mono)] text-xs text-ink-faint tracking-wider">03 / Why This Club</p>
-          <h2 className="font-[family-name:var(--font-display)] font-bold text-3xl sm:text-4xl mt-3">
-            Built different.
-            <br />
-            <span className="text-brand">Taught properly.</span>
-          </h2>
-          <div className="mt-10 divide-y divide-line border-y border-line">
-            {WHY.map((w) => (
-              <div key={w.n} className="grid sm:grid-cols-[80px_240px_1fr] gap-3 py-6">
-                <span className="font-[family-name:var(--font-mono)] text-ink-faint">{w.n}</span>
-                <h3 className="font-[family-name:var(--font-display)] font-bold">{w.t}</h3>
-                <p className="text-sm text-ink-faint leading-relaxed">{w.d}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Fees */}
-        <section className="max-w-6xl mx-auto px-6 pt-20">
-          <p className="font-[family-name:var(--font-mono)] text-xs text-ink-faint tracking-wider">04 / Fees</p>
-          <h2 className="font-[family-name:var(--font-display)] font-bold text-3xl sm:text-4xl mt-3">
-            Transparent.
-            <br />
-            <span className="text-brand">Always.</span>
-          </h2>
-          <div className="grid sm:grid-cols-2 gap-4 mt-10 max-w-3xl">
-            <div className="border border-line bg-surface rounded-xl p-6">
-              <p className="font-[family-name:var(--font-mono)] text-xs text-ink-faint uppercase tracking-wider">Club membership · yearly</p>
-              <p className="font-[family-name:var(--font-display)] font-extrabold text-3xl mt-3">UGX 50,000</p>
-              <p className="text-sm text-ink-faint mt-3">Club T-shirt and membership card included.</p>
-            </div>
-            <div className="border border-line bg-surface rounded-xl p-6">
-              <p className="font-[family-name:var(--font-mono)] text-xs text-ink-faint uppercase tracking-wider">Programme lessons · per trimester</p>
-              <p className="font-[family-name:var(--font-display)] font-extrabold text-3xl mt-3">UGX 150,000</p>
-              <p className="text-sm text-ink-faint mt-3">
-                May vary where guest lecturers, third-party services, or cohort size require it — always disclosed in advance.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Project spotlight */}
-        <section className="max-w-6xl mx-auto px-6 pt-20">
-          <div className="border border-line bg-surface rounded-2xl p-8 sm:p-12">
-            <p className="font-[family-name:var(--font-mono)] text-xs text-gold tracking-wider">★ Zayed Sustainability Prize 2027 Submission</p>
-            <h2 className="font-[family-name:var(--font-display)] font-bold text-3xl mt-3">The Vascular Earth Initiative</h2>
-            <p className="text-ink-faint mt-4 max-w-2xl leading-relaxed">
-              A smart sub-surface irrigation and atmospheric conditioning system designed by
-              Makindye Secondary School students — targeting 70% water savings and year-round
-              farming for Uganda&apos;s food-insecure regions.
+      <main id="main">
+        <section className={`${wide} grid items-center gap-x-12 gap-y-6 pb-12 pt-8 lg:grid-cols-[1fr_1.05fr] lg:pt-12`}>
+          <div>
+            <h1 className="text-[2.35rem] font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-[3.4rem]">Every trimester, you build something that works.</h1>
+            <p className="mt-5 max-w-lg text-lg text-ink-muted sm:text-xl">
+              Innovation Club teaches computing to secondary school students in Uganda, S1 to S6. You start with how a computer works, and
+              finish six trimesters later with your own AI app on demo day.
             </p>
-            <Link href="/makss/zayed/soilSkeleton" className="inline-block mt-6 text-brand hover:underline font-medium">
-              Explore the project →
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/register" className={`${buttonClass} !min-h-12 text-lg`}>Join the club</Link>
+              <Link href="/#join" className={`${secondButtonClass} !min-h-12 text-lg`}>Costs and how to join</Link>
+            </div>
+          </div>
+          <Hill stops={CURRICULUM.map(({ build, how }) => ({ build, how }))} />
+        </section>
+
+        <section id="programme" className="border-y border-line bg-surface py-14 sm:py-20">
+          <div className={wide}>
+            <h2 className={big}>Six trimesters, six things you made</h2>
+            <p className="mt-3 max-w-2xl text-lg text-ink-muted">Each one builds on the last. At the end of each, you show your work to parents and guests.</p>
+            <ol className="mt-8 grid gap-x-12 md:grid-cols-2">
+              {CURRICULUM.map((t) => (
+                <li key={t.n} className="flex items-center gap-5 border-t border-line py-4">
+                  <span className="w-8 text-center text-5xl font-extrabold leading-none text-soil" aria-hidden>{Number(t.n)}</span>
+                  <div>
+                    <h3 className="text-xl font-bold">{t.build}</h3>
+                    <p className="text-ink-faint">{t.title}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <Link href="/lessons" className={`${linkClass} mt-2 inline-flex min-h-11 items-center`}>Read every topic, trimester by trimester</Link>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="max-w-6xl mx-auto px-6 pt-24 text-center">
-          <h2 className="font-[family-name:var(--font-display)] font-extrabold text-2xl sm:text-5xl">
-            Ready to build
-            <br />
-            <span className="text-brand">something extraordinary?</span>
-          </h2>
-          <Link href="/register" className="inline-block mt-8 bg-brand hover:bg-brand-dim transition-colors px-8 py-3.5 rounded-lg font-medium">
-            Register for the club
-          </Link>
+        <section className={`${wide} grid items-center gap-10 py-14 sm:py-20 md:grid-cols-[1.2fr_1fr]`}>
+          <div>
+            <h2 className={big}>Practise on any phone with a browser</h2>
+            <p className="mt-3 max-w-xl text-lg text-ink-muted">Members get an account for the days between sessions. There is nothing to install.</p>
+            <dl className="mt-6 max-w-xl space-y-5">
+              {[
+                ["Write code and run it", "Python and JavaScript run right on the page. When something breaks, you see which line and what to try."],
+                ["Earn points and keep a streak", "Each challenge you solve pays points, and your school has its own leaderboard."],
+                ["Hand in work and get marks", "Your patron sets assignments, marks them and answers your questions."],
+              ].map(([t, d]) => (
+                <div key={t}><dt className="text-lg font-bold">{t}</dt><dd className="mt-0.5 text-ink-muted">{d}</dd></div>
+              ))}
+            </dl>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- already the right size */}
+          <img src="/practice.webp" width={390} height={600} loading="lazy" alt="A Python challenge in the club's app on a phone: the code, a Run button, and the first case passing." className="mx-auto w-full max-w-[300px] rounded-2xl border border-line" />
+        </section>
+
+        <section className="border-y border-line bg-surface py-14 sm:py-20">
+          <div className={`${wide} grid gap-x-12 gap-y-10 md:grid-cols-2`}>
+            <div>
+              <h2 className={big}>For parents and schools</h2>
+              <ul className="mt-6 space-y-4 text-lg text-ink-muted">
+                <li><strong className="text-ink">You can see the results.</strong> Every trimester ends with students presenting what they built, on a link that opens on your own phone.</li>
+                <li><strong className="text-ink">Working people teach it.</strong> Alffy (Alfinega) is a digital agency in Kampala. The instructors, tools and standards come from its work for clients.</li>
+                <li><strong className="text-ink">They learn how to work, too.</strong> Students keep a record of changes, write their work up and present it, every trimester.</li>
+              </ul>
+              <p className="mt-6 text-lg text-ink-muted">Questions? Call <a href="tel:+256747113059" className={linkClass}>+256 747 113 059</a> or write to <a href="mailto:innovation@alfinega.com" className={linkClass}>innovation@alfinega.com</a>.</p>
+            </div>
+            <div>
+              <h2 className={big}>A student project</h2>
+              <h3 className="mt-6 text-xl font-bold">The Vascular Earth Initiative</h3>
+              <p className="mt-2 text-lg text-ink-muted">
+                Students at Makindye Secondary School designed a watering system that runs under the soil and switches itself on when the ground is dry.
+                It aims to save 70% of the water, and to let places in Uganda that are short of food farm all year.
+              </p>
+              <p className="mt-3 text-gold">Entered for the Zayed Sustainability Prize 2027</p>
+              <Link href="/makss/zayed/soilSkeleton" className={`${linkClass} mt-2 inline-flex min-h-11 items-center text-lg`}>See the project</Link>
+            </div>
+          </div>
+        </section>
+
+        <section id="join" className={`${wide} grid gap-x-12 gap-y-10 pt-14 sm:pt-20 md:grid-cols-2`}>
+          <div>
+            <h2 className={big}>How to join</h2>
+            <ol className="mt-6 space-y-5 text-lg">
+              {[
+                ["Send the form.", "It asks for your name, school and class."],
+                ["Your patron checks it.", "That is the person who runs the club at your school. They give you a username and a one-time code."],
+                ["Choose a password and start.", "Your first lesson is open straight away."],
+              ].map(([t, d], i) => (
+                <li key={t} className="flex gap-4">
+                  <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-leaf/15 font-bold text-good">{i + 1}</span>
+                  <p className="text-ink-muted"><strong className="text-ink">{t}</strong> {d}</p>
+                </li>
+              ))}
+            </ol>
+            <Link href="/register" className={`${buttonClass} mt-8 !min-h-12 text-lg`}>Join the club</Link>
+          </div>
+          <div>
+            <h2 className={big}>What it costs</h2>
+            <dl className="mt-6 divide-y divide-line border-y border-line">
+              <div className="py-4"><dt className="text-lg">Membership, each year</dt><dd><span className="text-3xl font-bold">UGX 50,000</span><span className="mt-1 block text-ink-muted">Comes with a club T-shirt and membership card.</span></dd></div>
+              <div className="py-4"><dt className="text-lg">Lessons, each trimester</dt><dd><span className="text-3xl font-bold">UGX 150,000</span><span className="mt-1 block text-ink-muted">This can change with guest lecturers, outside services or class size. You are always told in advance.</span></dd></div>
+            </dl>
+          </div>
         </section>
       </main>
       <Footer />

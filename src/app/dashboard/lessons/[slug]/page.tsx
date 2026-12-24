@@ -31,15 +31,15 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
             {done && <input type="hidden" name="undo" value="1" />}
           </ActionForm>
         </div>
-        <nav aria-label="Other lessons" className="mt-8 flex justify-between gap-4 border-t border-line pt-5 text-sm">
+        <nav aria-label="Other lessons" className="mt-8 flex justify-between gap-4 border-t border-line pt-5">
           {before ? <Link href={`/dashboard/lessons/${before.slug}`} className={linkClass}>Back: {before.title}</Link> : <span />}
           {after && <Link href={`/dashboard/lessons/${after.slug}`} className={`text-right ${linkClass}`}>Next: {after.title}</Link>}
         </nav>
       </article>
-      <aside className="space-y-4">
+      <aside aria-label="Practice and notes" className="space-y-4">
         {lesson.challenges.length > 0 && (
           <Card title="Practise this">
-            <ul className="space-y-2 text-sm">{lesson.challenges.map((c) => <li key={c.id}>{done || me.role !== "STUDENT" ? <Link href={`/dashboard/practice/${c.slug}`} className={linkClass}>{c.title}</Link> : <span className="text-ink-faint">{c.title}, opens when you finish</span>}</li>)}</ul>
+            <ul className="space-y-2">{lesson.challenges.map((c) => <li key={c.id}>{done || me.role !== "STUDENT" ? <Link href={`/dashboard/practice/${c.slug}`} className={linkClass}>{c.title}</Link> : <span className="text-ink-faint">{c.title}, opens when you finish</span>}</li>)}</ul>
           </Card>
         )}
         <Card title="My notes">

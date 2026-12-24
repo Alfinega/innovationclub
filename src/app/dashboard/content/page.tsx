@@ -13,7 +13,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
   const state = (on: boolean) => <Badge tone={on ? "good" : "plain"}>{on ? "Published" : "Hidden"}</Badge>;
   return (
     <>
-      <PageHead label="Content" title="Lessons and challenges" side={<Link href={`/dashboard/content/${practice ? "challenges" : "lessons"}/new`} className={buttonClass}>{practice ? "New challenge" : "New lesson"}</Link>}>What every school sees. Hidden items stay with you until you publish them.</PageHead>
+      <PageHead title="Content" side={<Link href={`/dashboard/content/${practice ? "challenges" : "lessons"}/new`} className={buttonClass}>{practice ? "New challenge" : "New lesson"}</Link>}>What every school sees. Hidden items stay with you until you publish them.</PageHead>
       <Pills label="Show" items={[{ href: "/dashboard/content", text: "Lessons", on: !practice }, { href: "/dashboard/content?show=challenges", text: "Challenges", on: practice }]} />
       {practice ? (
         <Table head={["Title", "Subject", "Level", "Kind", "Solved by", "State"]} empty="No challenges yet" rows={(await db.challenge.findMany({ orderBy: [{ track: "asc" }, { difficulty: "asc" }], include: { _count: { select: { solves: true } } } })).map((c) => ({ key: c.id, cells: [<Link key="t" href={`/dashboard/content/challenges/${c.id}`} className={linkClass}>{c.title}</Link>, TRACKS[c.track], words(c.difficulty), words(c.kind), c._count.solves, state(c.published)] }))} />

@@ -1,16 +1,14 @@
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
+import { linkClass } from "@/components/ui";
 
 export default function TermsPage() {
   return (
     <>
       <Navbar />
-      <main className="max-w-3xl mx-auto px-6 py-20">
-        <p className="font-[family-name:var(--font-mono)] text-xs text-ink-faint tracking-wider">Innovation Club</p>
-        <h1 className="font-[family-name:var(--font-display)] font-bold text-3xl sm:text-4xl mt-2">
-          Terms of <span className="text-brand">Participation</span>
-        </h1>
-        <div className="mt-8 space-y-5 text-sm text-ink-muted leading-relaxed">
+      <main id="main" className="mx-auto max-w-3xl px-5 pt-10 sm:px-6 sm:pt-16">
+        <h1 className="text-4xl font-extrabold tracking-tight">Terms of participation</h1>
+        <div className="mt-6 max-w-2xl space-y-5 text-lg text-ink-muted">
           <p>
             By registering, you confirm the information provided is accurate to the best of your
             knowledge and consent to Innovation Club, Alffy (Alfinega) and your school using it to
@@ -24,7 +22,7 @@ export default function TermsPage() {
           <p>
             Data collected is used solely for programme administration and is not sold or shared
             with third parties. Contact{" "}
-            <a href="mailto:innovation@alfinega.com" className="text-brand hover:underline">
+            <a href="mailto:innovation@alfinega.com" className={linkClass}>
               innovation@alfinega.com
             </a>{" "}
             with any questions or requests regarding your data.

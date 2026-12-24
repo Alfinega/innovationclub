@@ -24,8 +24,8 @@ class Refused extends Error {
 }
 const words = (err: unknown, other: string) => (err instanceof Refused ? err.message : other);
 
-const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium disabled:opacity-50";
-const plain = `${button} border-line bg-surface text-ink hover:border-ink-faint`;
+const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 font-medium disabled:opacity-50";
+const plain = `${button} border-edge bg-surface text-ink hover:bg-surface-2`;
 const strong = `${button} border-brand bg-brand text-white hover:bg-brand-dim`;
 const danger = `${button} border-bad/50 text-bad hover:bg-bad/10`;
 
@@ -285,12 +285,12 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
 
   const dataChoice = (
     <fieldset>
-      <legend className="mb-2 text-sm text-ink-muted">How much data to use</legend>
+      <legend className="mb-2 text-ink-muted">How much data to use</legend>
       <div className="flex flex-wrap gap-2">
         {MODES.map(([m, label, cost]) => (
-          <label key={m} className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-lg border px-3 py-2 text-sm has-focus-visible:outline-2 has-focus-visible:outline-brand ${mode === m ? "border-brand bg-brand/10" : "border-line"}`}>
+          <label key={m} className={`flex min-h-11 cursor-pointer flex-col justify-center rounded-lg border px-3 py-2 has-focus-visible:outline-2 has-focus-visible:outline-brand ${mode === m ? "border-brand bg-brand/10" : "border-edge"}`}>
             <span><input type="radio" name="data" checked={mode === m} onChange={() => choose(m)} className="mr-2 accent-brand" />{label}</span>
-            <span className="text-xs text-ink-faint">{cost}</span>
+            <span className="text-sm text-ink-faint">{cost}</span>
           </label>
         ))}
       </div>
@@ -300,7 +300,7 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
   const head = (
     <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 className="font-display text-xl font-bold sm:text-2xl">{title}</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>
         <p className="text-sm text-ink-faint">{when}</p>
       </div>
       {/* A full page load, so that the right to use the camera stays on this page only. */}
@@ -308,7 +308,7 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
       {!inside && <a href="/dashboard/sessions" className={plain}>Back to sessions</a>}
     </header>
   );
-  const message = <p role="status" className="min-h-6 text-sm text-gold">{note}</p>;
+  const message = <p role="status" className="min-h-6 text-gold">{note}</p>;
 
   if (!inside || !room) {
     const live = look?.status === "live";
@@ -333,7 +333,7 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
                   </>)
                   : look.status === "planned" && <p className="text-sm text-ink-muted">Keep this page open. A Join button shows here when it starts.</p>}
               </>}
-          <p className="text-xs text-ink-faint">Picture and sound are not recorded. Chat messages are kept, and your school&apos;s patron can read them.</p>
+          <p className="text-sm text-ink-faint">Picture and sound are not recorded. Chat messages are kept, and your school&apos;s patron can read them.</p>
         </section>
         {message}
       </>
@@ -362,7 +362,7 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
             {mode === "audio" && !host ? "Sound only, to save data. Choose a picture below to see the class."
               : teacher ? `${teacher.id === room.me.id ? "Your camera is" : `${teacher.name}'s camera is`} off.` : "Waiting for your teacher to come back."}
           </Stage>
-          {small.length > 0 && <ul className="flex flex-wrap gap-2">{small.map((s) => <li key={s.key} className="w-36"><Picture track={s.track} mirror={s.mirror} className="aspect-video w-full rounded-lg bg-black object-cover" /><p className="truncate text-xs text-ink-faint">{s.name}</p></li>)}</ul>}
+          {small.length > 0 && <ul className="flex flex-wrap gap-2">{small.map((s) => <li key={s.key} className="w-36"><Picture track={s.track} mirror={s.mirror} className="aspect-video w-full rounded-lg bg-black object-cover" /><p className="truncate text-sm text-ink-faint">{s.name}</p></li>)}</ul>}
           <div className="flex flex-wrap gap-2">
             {mayTalk && <button type="button" onClick={mic} aria-pressed={on.audio} className={on.audio ? strong : plain}>{on.audio ? <Mic aria-hidden size={18} /> : <MicOff aria-hidden size={18} />}{on.audio ? "Mute" : "Unmute"}</button>}
             {host && <button type="button" onClick={camera} aria-pressed={on.video} className={on.video ? strong : plain}>{on.video ? <Video aria-hidden size={18} /> : <VideoOff aria-hidden size={18} />}{on.video ? "Turn camera off" : "Turn camera on"}</button>}
@@ -375,7 +375,7 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
           {host && room.closing && <p className="text-sm text-gold">This class closes by itself at {clock(room.closesAt)}.</p>}
           {message}
           {!host && dataChoice}
-          <p className="text-xs text-ink-faint">
+          <p className="text-sm text-ink-faint">
             {link?.state === "connected" ? (health?.weak ? "Weak connection" : "Good connection") : on.audio || on.video || remote.length || link?.state === "connecting" ? "Connecting the video…" : "Connected"}
             {health && health.usedMB >= 0.1 ? `. ${health.usedMB < 10 ? health.usedMB.toFixed(1) : Math.round(health.usedMB)} MB used so far` : ""}. Picture and sound are not recorded.
           </p>
@@ -383,16 +383,16 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
 
         <div className="space-y-4">
           <section aria-label="People" className="rounded-xl border border-line bg-surface p-4">
-            <h2 className="mb-3 font-display font-bold">In the class ({room.people.length})</h2>
-            {host && hands.length > 0 && <p className="mb-3 text-sm text-gold">{hands.length === 1 ? `${hands[0].name} has a hand up.` : `${hands.length} hands are up. ${hands[0].name} was first.`}</p>}
-            <ul className="max-h-72 space-y-2 overflow-y-auto text-sm">
+            <h2 className="mb-3 font-bold">In the class ({room.people.length})</h2>
+            {host && hands.length > 0 && <p className="mb-3 text-gold">{hands.length === 1 ? `${hands[0].name} has a hand up.` : `${hands.length} hands are up. ${hands[0].name} was first.`}</p>}
+            <ul className="max-h-72 space-y-2 overflow-y-auto">
               {[...room.people].sort((a, b) => Number(b.host) - Number(a.host) || Number(Boolean(b.handUpAt)) - Number(Boolean(a.handUpAt)) || a.name.localeCompare(b.name)).map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span className="min-w-0">
                     <span className="break-words">{p.id === room.me.id ? `${p.name} (you)` : p.name}</span>{p.host && <span className="text-ink-faint"> Staff</span>}
                     {p.handUpAt && <span className="text-gold"> <Hand aria-hidden size={14} className="inline" /> Hand up</span>}
                     {p.canSpeak && !p.host && <span className="text-good"> May speak</span>}
-                    {host && !p.host && <span className="block text-xs text-ink-faint">{reach(p)}</span>}
+                    {host && !p.host && <span className="block text-sm text-ink-faint">{reach(p)}</span>}
                   </span>
                   {host && !p.host && (
                     <span className="flex gap-1">
@@ -414,7 +414,7 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
   );
 }
 
-const small_ = "min-h-9 rounded-lg border border-line px-2.5 text-xs hover:border-ink-faint";
+const small_ = "min-h-11 rounded-lg border border-edge px-3 text-sm hover:bg-surface-2";
 const clock = (at: string) => new Date(at).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Kampala" });
 const reach = (p: Person) => (!p.health ? "Connecting" : p.health.weak ? "Weak connection" : p.health.sees && p.health.hears ? "Sees and hears the class" : p.health.hears ? "Hears the class" : p.health.sees ? "Sees the class" : "Nothing is reaching them yet");
 
@@ -446,7 +446,7 @@ function Stage({ track, whole, mirror, children }: { track: MediaStreamTrack | n
   };
   return (
     <div ref={box} className={fill ? "fixed inset-0 z-50 bg-black" : "relative aspect-video overflow-hidden rounded-xl bg-black"}>
-      {track ? <Picture track={track} mirror={mirror} className={`h-full w-full ${whole || fill ? "object-contain" : "object-cover"}`} /> : <p className="flex h-full items-center justify-center p-6 text-center text-sm text-white">{children}</p>}
+      {track ? <Picture track={track} mirror={mirror} className={`h-full w-full ${whole || fill ? "object-contain" : "object-cover"}`} /> : <p className="flex h-full items-center justify-center p-6 text-center text-white">{children}</p>}
       {track && <button type="button" onClick={big} className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-lg bg-black/60 text-white"><Maximize aria-hidden size={18} /><span className="sr-only">Full screen</span></button>}
     </div>
   );
@@ -469,14 +469,14 @@ function Chat({ messages, host, open, post, done, tell }: { messages: Message[];
   return (
     <section aria-label="Chat" className="rounded-xl border border-line bg-surface p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-display font-bold">Chat</h2>
+        <h2 className="font-bold">Chat</h2>
         {host && <button type="button" className={small_} onClick={() => tell({ op: "chat-on", on: !open })}>{open ? "Pause for students" : "Open to students"}</button>}
       </div>
-      <ul ref={list} aria-live="polite" className="mb-3 max-h-64 space-y-2 overflow-y-auto text-sm">
+      <ul ref={list} aria-live="polite" className="mb-3 max-h-64 space-y-2 overflow-y-auto">
         {messages.map((m) => (
           <li key={m.id}>
-            <span className={`font-medium ${m.mine ? "text-brand-text" : ""}`}>{m.name}</span> <span className="text-xs text-ink-faint">{clock(m.at)}</span>
-            {host && !m.hidden && <button type="button" className="ml-2 min-h-6 text-xs text-ink-faint underline" onClick={() => tell({ op: "hide", id: m.id })}>Hide</button>}
+            <span className={`font-medium ${m.mine ? "text-brand-text" : ""}`}>{m.name}</span> <span className="text-sm text-ink-faint">{clock(m.at)}</span>
+            {host && !m.hidden && <button type="button" className="ml-2 min-h-6 text-sm text-ink-faint underline" onClick={() => tell({ op: "hide", id: m.id })}>Hide</button>}
             <p className={`whitespace-pre-wrap break-words ${m.hidden ? "text-ink-faint line-through" : ""}`}>{m.body}</p>
           </li>
         ))}
@@ -488,7 +488,7 @@ function Chat({ messages, host, open, post, done, tell }: { messages: Message[];
           <button disabled={busy} className={strong}>Send</button>
         </form>
       ) : <p className="text-sm text-ink-faint">The chat is paused.</p>}
-      <p role="alert" className="mt-2 text-sm text-bad empty:hidden">{error}</p>
+      <p role="alert" className="mt-2 text-bad empty:hidden">{error}</p>
     </section>
   );
 }

@@ -2,11 +2,13 @@ import Link from "next/link";
 import { requireUser, type Me } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { showTime, ugx } from "@/lib/format";
+import LiveNow from "@/components/LiveNow";
 import { isLive } from "@/lib/live-rules";
 import { feeBalance, percent } from "@/lib/rules";
 import { lessonProgress, rhythm, studentRanking } from "@/lib/scores";
-import { Streak, WeeklyPoints } from "@/components/Rhythm";
-import { Badge, Bar, Card, Empty, PageHead, Stats, buttonClass, linkClass } from "@/components/ui";
+import { Climb, Streak, WeeklyPoints } from "@/components/Rhythm";
+import { CURRICULUM } from "@/lib/curriculum";
+import { Badge, Card, Empty, PageHead, Stats, ToDo, buttonClass, linkClass, secondButtonClass } from "@/components/ui";
 
 export default async function HomePage() {
   const me = await requireUser();
@@ -19,16 +21,6 @@ const sessionEndsAfterNow = (schoolId: string) => ({ schoolId, cancelledAt: null
 async function liveNow(schoolId: string) {
   const open = await db.clubSession.findMany({ where: { schoolId, startedAt: { gt: daysAgo(1) }, endedAt: null, cancelledAt: null }, orderBy: { startedAt: "desc" } });
   return open.find((s) => isLive(s));
-}
-
-function LiveNow({ session }: { session: { id: string; title: string } }) {
-  return (
-    <section aria-label="Live now" className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-good/50 bg-good/10 p-5">
-      <div><p className="flex items-center gap-2 text-sm font-medium"><span aria-hidden className="size-2.5 rounded-full bg-good" />Live now</p><h2 className="font-display text-lg font-bold">{session.title}</h2></div>
-      {/* A full page load: only the class page itself may use the camera. */}
-      <a href={`/class/${session.id}`} className={buttonClass}>Join</a>
-    </section>
-  );
 }
 
 async function StudentHome({ me }: { me: Me }) {
@@ -51,42 +43,52 @@ async function StudentHome({ me }: { me: Me }) {
   const upNext = lessons.find((l) => !l.done);
   const owed = fees.reduce((sum, f) => sum + Math.max(0, feeBalance(f)), 0);
 
+  const climb = CURRICULUM.map((t) => {
+    const list = lessons.filter((l) => l.trimester === Number(t.n));
+    return { n: Number(t.n), title: t.title, done: list.filter((l) => l.done).length, of: list.length };
+  });
+
   return (
     <>
-      <PageHead label={me.school?.name ?? "Student"} title={`Hello, ${me.name.split(" ")[0]}`} />
-      {live && <LiveNow session={live} />}
-      <Stats items={[["Points", mine?.points ?? 0], ["Place in your school", mine ? `#${mine.place}` : "None yet"], ["Challenges solved", mine?.solved ?? 0], ["Lessons finished", `${done} of ${lessons.length}`]]} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Next lesson">
+      <PageHead title={`Hello, ${me.name.split(" ")[0]}`} label={me.school?.name} />
+      {live && <LiveNow id={live.id} title={live.title} />}
+      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <Card title="Next lesson" className="!p-6">
           {upNext ? (
             <>
-              <p className="font-medium">{upNext.title}</p>
-              <p className="mb-4 mt-1 text-sm text-ink-faint">{upNext.summary}</p>
-              <Bar value={percent(done, lessons.length) ?? 0} label="Lessons finished" />
-              <Link href={`/dashboard/lessons/${upNext.slug}`} className={`${buttonClass} mt-4`}>{done ? "Carry on" : "Start"}</Link>
+              <p className="text-2xl font-bold sm:text-3xl">{upNext.title}</p>
+              <p className="mt-2 max-w-xl text-lg text-ink-muted">{upNext.summary}</p>
+              <p className="mt-2 text-ink-faint">Trimester {upNext.trimester}, about {upNext.minutes} minutes</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link href={`/dashboard/lessons/${upNext.slug}`} className={buttonClass}>{done ? "Carry on" : "Start"}</Link>
+                <Link href="/dashboard/practice" className={secondButtonClass}>Practise instead</Link>
+              </div>
             </>
-          ) : <p className="text-sm text-ink-faint">{lessons.length ? "You've finished every lesson. Try the harder practice challenges." : "Lessons will show here once they're published."}</p>}
+          ) : lessons.length ? (
+            <><p className="text-lg text-ink-muted">You&apos;ve finished every lesson. Try the harder practice challenges.</p><Link href="/dashboard/practice" className={`${buttonClass} mt-4`}>Practise</Link></>
+          ) : <p className="text-ink-muted">Lessons will show here once they&apos;re published.</p>}
+        </Card>
+        <Card title="Coming up" className="!p-6">
+          <ul className="space-y-4">
+            {due.map((a) => <li key={a.id}><Link href={`/dashboard/assignments/${a.id}`} className={`text-lg ${linkClass}`}>{a.title}</Link><span className="block text-ink-faint">Hand in by {showTime(a.dueAt)}</span></li>)}
+            {next && next.id !== live?.id && (
+              <li>
+                <p className="text-lg font-medium">{next.title}</p>
+                <p className="text-ink-faint">Session, {showTime(next.startsAt)}, {next.minutes} minutes{next.online ? ", live on this site" : next.place ? `, ${next.place}` : ""}</p>
+              </li>
+            )}
+            {owed > 0 && <li><p className="text-lg font-medium">{ugx(owed)} in club fees</p><p className="text-ink-faint">Pay your patron, who records it here.</p></li>}
+          </ul>
+          {!due.length && !next && !owed && <p className="text-ink-muted">No work to hand in and no session planned yet.</p>}
+        </Card>
+        <Card title="Your climb" side={<span className="text-ink-faint">{done} of {lessons.length} lessons</span>} className="lg:col-span-2"><Climb steps={climb} /></Card>
+        <Card title="Points each week" side={<Link href="/dashboard/leaderboard" className={linkClass}>Leaderboard</Link>}>
+          <dl className="mb-2 flex flex-wrap gap-x-8 gap-y-2">
+            {[["Points", mine?.points ?? 0], ["Place in your school", mine ? `#${mine.place}` : "None yet"], ["Challenges solved", mine?.solved ?? 0]].map(([k, v]) => <div key={k} className="flex flex-col-reverse"><dt className="text-ink-faint">{k}</dt><dd className="text-2xl font-bold">{v}</dd></div>)}
+          </dl>
+          <WeeklyPoints weeks={mineByDay.weeks} />
         </Card>
         <Card title="Your streak"><Streak {...mineByDay.streak} /></Card>
-        <Card title="Points each week" className="lg:col-span-2"><WeeklyPoints weeks={mineByDay.weeks} /></Card>
-        <Card title="Next session">
-          {next ? (
-            <>
-              <p className="font-medium">{next.title}</p>
-              <p className="mt-1 text-sm text-ink-faint">{showTime(next.startsAt)}, {next.minutes} minutes{next.online ? ", live on this site" : next.place ? `, ${next.place}` : ""}</p>
-            </>
-          ) : <p className="text-sm text-ink-faint">No session is planned yet.</p>}
-        </Card>
-        <Card title="Work to hand in" side={<Link href="/dashboard/assignments" className={`text-sm ${linkClass}`}>All assignments</Link>}>
-          {due.length ? (
-            <ul className="space-y-3 text-sm">
-              {due.map((a) => <li key={a.id} className="flex justify-between gap-3"><Link href={`/dashboard/assignments/${a.id}`} className={linkClass}>{a.title}</Link><span className="text-ink-faint">{showTime(a.dueAt)}</span></li>)}
-            </ul>
-          ) : <p className="text-sm text-ink-faint">Nothing is waiting for you.</p>}
-        </Card>
-        <Card title="Club fees">
-          <p className="text-sm text-ink-muted">{owed ? <>You have <strong>{ugx(owed)}</strong> left to pay. Pay your patron, who records it here.</> : fees.length ? "All paid. Thank you." : "No fees have been set for you."}</p>
-        </Card>
       </div>
     </>
   );
@@ -107,29 +109,27 @@ async function StaffHome({ me }: { me: Me }) {
     liveNow(schoolId),
   ]);
   const todo: [number, string, string][] = [
-    [pending, "new registrations to check", "/dashboard/students?show=PENDING"],
-    [toMark, "pieces of work to mark", "/dashboard/assignments"],
-    [open, "questions to answer", "/dashboard/support"],
+    [pending, pending === 1 ? "new registration to check" : "new registrations to check", "/dashboard/students?show=PENDING"],
+    [toMark, toMark === 1 ? "piece of work to mark" : "pieces of work to mark", "/dashboard/assignments"],
+    [open, open === 1 ? "question to answer" : "questions to answer", "/dashboard/support"],
   ];
-  const waiting = todo.filter(([n]) => n > 0);
+  const waiting = todo.filter(([n]) => n > 0).map(([count, text, href]) => ({ count, text, href }));
   return (
     <>
-      <PageHead label="Patron" title={me.school!.name} />
-      {live && <LiveNow session={live} />}
-      <Stats items={[["Active students", active], ["Learning this week", active ? `${percent(busy, active)}%` : "0%"], ["Points earned", ranking.reduce((s, r) => s + r.points, 0).toLocaleString("en")], ["Waiting for you", waiting.reduce((s, [n]) => s + n, 0)]]} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Waiting for you">
-          {waiting.length ? <ul className="space-y-3 text-sm">{waiting.map(([n, text, href]) => <li key={href}><Link href={href} className={linkClass}>{n} {text}</Link></li>)}</ul> : <p className="text-sm text-ink-faint">Nothing needs you right now.</p>}
-        </Card>
-        <Card title="Next session" side={<Link href="/dashboard/sessions" className={`text-sm ${linkClass}`}>All sessions</Link>}>
-          {next ? <><Link href={`/dashboard/sessions/${next.id}`} className={linkClass}>{next.title}</Link><p className="mt-1 text-sm text-ink-faint">{showTime(next.startsAt)}</p></> : <p className="text-sm text-ink-faint">No session is planned yet.</p>}
-        </Card>
-        <Card title="Top students" side={<Link href="/dashboard/leaderboard" className={`text-sm ${linkClass}`}>Leaderboard</Link>} className="lg:col-span-2">
-          {ranking.length ? (
-            <ol className="space-y-2 text-sm">{ranking.slice(0, 5).map((r) => <li key={r.id} className="flex gap-3"><span className="w-8 font-mono text-ink-faint">#{r.place}</span><span className="flex-1">{r.name}</span><span>{r.points} points</span></li>)}</ol>
-          ) : <p className="text-sm text-ink-faint">Places show here once students solve their first challenge.</p>}
+      <PageHead title="Home" label={me.school!.name} side={<div className="flex flex-wrap gap-2"><Link href="/dashboard/assignments#new" className={secondButtonClass}>Set work</Link><Link href="/dashboard/sessions#new" className={secondButtonClass}>Plan a session</Link><Link href="/dashboard/students#new" className={secondButtonClass}>Add a student</Link></div>} />
+      {live && <LiveNow id={live.id} title={live.title} />}
+      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <Card title="Waiting for you"><ToDo items={waiting} none="Nothing needs you right now." /></Card>
+        <Card title="Next session" side={<Link href="/dashboard/sessions" className={linkClass}>All sessions</Link>}>
+          {next ? <><Link href={`/dashboard/sessions/${next.id}`} className={`text-lg ${linkClass}`}>{next.title}</Link><p className="mt-1 text-ink-faint">{showTime(next.startsAt)}{next.place ? `, ${next.place}` : ""}</p></> : <p className="text-ink-muted">No session is planned yet.</p>}
         </Card>
       </div>
+      <div className="mt-7"><Stats items={[["Active students", active], ["Learning this week", active ? `${percent(busy, active)}%` : "0%"], ["Points earned", ranking.reduce((s, r) => s + r.points, 0).toLocaleString("en")]]} /></div>
+      <Card title="Top students" side={<Link href="/dashboard/leaderboard" className={linkClass}>Leaderboard</Link>}>
+        {ranking.length ? (
+          <ol className="divide-y divide-line">{ranking.slice(0, 5).map((r) => <li key={r.id} className="flex gap-3 py-2.5"><span className="w-8 text-ink-faint">#{r.place}</span><span className="flex-1">{r.name}</span><span className="font-medium">{r.points} points</span></li>)}</ol>
+        ) : <p className="text-ink-muted">Places show here once students solve their first challenge.</p>}
+      </Card>
     </>
   );
 }
@@ -143,23 +143,20 @@ async function AdminHome() {
     db.challenge.count({ where: { published: true } }),
     db.supportRequest.count({ where: { status: "OPEN" } }),
   ]);
+  const alone = schools.filter((s) => s._count.users === 0).length;
+  const todo = [
+    { count: waiting, text: waiting === 1 ? "new school name to check" : "new school names to check", href: "/dashboard/schools" },
+    { count: open, text: open === 1 ? "question to answer" : "questions to answer", href: "/dashboard/support" },
+    { count: alone, text: alone === 1 ? "school has no patron" : "schools have no patron", href: "/dashboard/people" },
+  ].filter((t) => t.count > 0);
   return (
     <>
-      <PageHead label="Admin" title="Every school" />
-      <Stats items={[["Schools", schools.length], ["Active students", students], ["Lessons published", lessons], ["Challenges published", challenges]]} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Waiting for you">
-          {waiting + open ? (
-            <ul className="space-y-3 text-sm">
-              {waiting > 0 && <li><Link href="/dashboard/schools" className={linkClass}>{waiting} new school names to check</Link></li>}
-              {open > 0 && <li><Link href="/dashboard/support" className={linkClass}>{open} questions to answer</Link></li>}
-            </ul>
-          ) : <p className="text-sm text-ink-faint">Nothing needs you right now.</p>}
-        </Card>
-        <Card title="Schools" side={<Link href="/dashboard/schools" className={`text-sm ${linkClass}`}>Manage</Link>}>
-          {schools.length ? <ul className="space-y-2 text-sm">{schools.map((s) => <li key={s.id} className="flex items-center justify-between gap-3"><Link href={`/dashboard/students?school=${s.id}`} className={linkClass}>{s.name}</Link><span className="text-ink-faint">{s._count.students} students {s._count.users === 0 && <Badge tone="bad">No patron</Badge>}</span></li>)}</ul> : <p className="text-sm text-ink-faint">Add your first school to begin.</p>}
-        </Card>
-      </div>
+      <PageHead title="Home" label="Every school" side={<div className="flex flex-wrap gap-2"><Link href="/dashboard/schools#new" className={secondButtonClass}>Add a school</Link><Link href="/dashboard/people#new" className={secondButtonClass}>Add a person</Link><Link href="/dashboard/content/lessons/new" className={secondButtonClass}>Write a lesson</Link></div>} />
+      <Card title="Waiting for you"><ToDo items={todo} none="Nothing needs you right now." /></Card>
+      <div className="mt-7"><Stats items={[["Schools", schools.length], ["Active students", students], ["Lessons published", lessons], ["Challenges published", challenges]]} /></div>
+      <Card title="Schools" side={<Link href="/dashboard/schools" className={linkClass}>Manage</Link>}>
+        {schools.length ? <ul className="divide-y divide-line">{schools.map((s) => <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-3 py-1.5"><Link href={`/dashboard/students?school=${s.id}`} className={`${linkClass} inline-flex min-h-11 items-center`}>{s.name}</Link><span className="text-ink-faint">{s._count.students} {s._count.students === 1 ? "student" : "students"} {s._count.users === 0 && <Badge tone="bad">No patron</Badge>}</span></li>)}</ul> : <p className="text-ink-muted">Add your first school to begin.</p>}
+      </Card>
     </>
   );
 }

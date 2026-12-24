@@ -30,7 +30,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHead label="Leaderboard" title={views[view as keyof typeof views]!}>Places come from challenges you solve. If two people have the same points, the one who got there first is ahead. Other students see your first name and one initial.</PageHead>
+      <PageHead title="Leaderboard" label={views[view as keyof typeof views]!}>Places come from challenges you solve. If two people have the same points, the one who got there first is ahead. Other students see your first name and one initial.</PageHead>
       <Pills label="View" items={Object.entries(views).map(([v, text]) => ({ href: href(v, track), text, on: v === view }))} />
       <Pills label="Subject" items={[{ href: href(view), text: "All subjects", on: !track }, ...Object.entries(TRACKS).map(([t, text]) => ({ href: href(view, t), text, on: t === track }))]} />
       <Stats items={[["Students with points", rows.length], ["Points", rows.reduce((s, r) => s + r.points, 0).toLocaleString("en")], ["Challenges solved", rows.reduce((s, r) => s + r.solved, 0)], ...(me.role === "STUDENT" ? [["Your place", mine ? `#${mine.place}` : "None yet"] as [string, string]] : [])]} />

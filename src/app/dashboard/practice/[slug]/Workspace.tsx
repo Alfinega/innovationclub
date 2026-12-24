@@ -5,13 +5,11 @@ import { PYTHON_MEGABYTES, pythonText } from "@/lib/python";
 import { pythonIsHere, runPython, warmPython } from "@/lib/python-runner";
 import { runCode, type Run } from "@/lib/runner";
 import { closeHint, sameOutput, sameValue } from "@/lib/rules";
-import { Bar } from "@/components/ui";
+import { Bar, buttonClass as main, secondButtonClass as second } from "@/components/ui";
 import { submit, type Verdict } from "../actions";
 
 type OpenCase = { args: unknown[]; hidden: boolean; expected?: unknown };
 const json = (v: unknown) => JSON.stringify(v) ?? "nothing";
-const main = "rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dim disabled:opacity-50";
-const second = "rounded-lg border border-line px-4 py-2 text-sm hover:border-ink-faint disabled:opacity-50";
 
 const Lines = ({ name, text }: { name: string; text: unknown }) => (
   <div><dt>{name}</dt><dd><pre className="mt-1 max-h-48 overflow-auto rounded bg-surface-2 p-2 font-mono text-ink-muted">{String(text)}</pre></dd></div>
@@ -99,28 +97,28 @@ export default function Workspace({
     <div className="space-y-4">
       {options ? (
         <fieldset className="space-y-2">
-          <legend className="mb-2 text-sm text-ink-faint">Choose one answer</legend>
+          <legend className="mb-2 font-medium text-ink-muted">Choose one answer</legend>
           {options.map((o, i) => (
-            <label key={i} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm ${choice === i ? "border-brand bg-brand/10" : "border-line bg-surface"}`}>
-              <input type="radio" name="choice" checked={choice === i} onChange={() => setChoice(i)} className="mt-0.5 accent-brand" />
+            <label key={i} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border p-3 ${choice === i ? "border-brand-text bg-brand/10" : "border-edge bg-surface"}`}>
+              <input type="radio" name="choice" checked={choice === i} onChange={() => setChoice(i)} className="size-5 shrink-0 accent-brand" />
               <span className="whitespace-pre-wrap font-mono">{o}</span>
             </label>
           ))}
         </fieldset>
       ) : (
-        <label className="block text-sm text-ink-faint">
-          Your {python ? "Python" : "JavaScript"} code. Press Escape then Tab to move on.
+        <label className="block text-ink-faint">
+          Your {python ? "Python" : "JavaScript"} code<span className="hidden md:inline">. Press Escape then Tab to move on.</span>
           <textarea
             ref={editor} value={code} onChange={(e) => setCode(e.target.value)} rows={14} spellCheck={false} autoCapitalize="off" autoCorrect="off"
             onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.dataset.leave = "1"; else if (e.currentTarget.dataset.leave) delete e.currentTarget.dataset.leave; else onKey(e); }}
-            className="field !font-mono !text-sm leading-relaxed"
+            className="field !font-mono leading-relaxed md:!text-sm"
           />
         </label>
       )}
 
-      {python && firstTime && arrived === undefined && <p className="text-sm text-ink-faint">Your first run downloads Python, about {PYTHON_MEGABYTES} MB. After that it stays on this device.</p>}
+      {python && firstTime && arrived === undefined && <p className="text-ink-faint">Your first run downloads Python, about {PYTHON_MEGABYTES} MB. After that it stays on this device.</p>}
       {arrived !== undefined && (
-        <div className="space-y-2 text-sm text-ink-faint">
+        <div className="space-y-2 text-ink-faint">
           <p>{arrived < 1 ? `Getting Python, ${Math.floor(arrived * 100)}%. You can keep writing while it comes.` : "Starting Python"}</p>
           <Bar value={Math.floor(arrived * 100)} label="Getting Python" />
         </div>
@@ -133,17 +131,17 @@ export default function Workspace({
         {!options && <button onClick={() => window.confirm("Clear your code and start again?") && setCode(resetCode)} disabled={busy} className={second}>Start again</button>}
       </div>
 
-      <div aria-live="polite" className="space-y-3 text-sm">
+      <div aria-live="polite" className="space-y-3">
         {verdict?.error && <p className="rounded-lg border border-bad/40 bg-bad/10 p-3 text-bad">{verdict.error}</p>}
         {verdict?.correct && <p className="rounded-lg border border-good/40 bg-good/10 p-3 text-good">{verdict.already ? "Correct again. You already have the points for this one." : verdict.points ? `Correct. You earned ${verdict.points} points.` : "Correct. A quiz gives no points after the second try, but you know it now."}</p>}
         {verdict?.correct === false && <p className="rounded-lg border border-bad/40 bg-bad/10 p-3 text-bad">Not yet. {options ? "Read the question once more and try again." : "Look at the first case that failed."}</p>}
         {(verdict?.explanation ?? explanation) && <p className="rounded-lg border border-line bg-surface p-3 text-ink-muted">{verdict?.explanation ?? explanation}</p>}
         {run?.problem && <p className="rounded-lg border border-bad/40 bg-bad/10 p-3 font-mono text-bad">{run.problem}</p>}
-        {run && run.logs.length > 0 && <div className="rounded-lg border border-line bg-surface-2 p-3"><p className="mb-1 text-xs text-ink-faint">What your code printed</p><pre className="max-h-48 overflow-auto font-mono">{run.logs.join("\n")}</pre></div>}
+        {run && run.logs.length > 0 && <div className="rounded-lg border border-line bg-surface-2 p-3"><p className="mb-1 text-sm text-ink-faint">What your code printed</p><pre className="max-h-48 overflow-auto font-mono">{run.logs.join("\n")}</pre></div>}
       </div>
 
       {!options && (
-        <ol className="space-y-2 text-sm">
+        <ol className="space-y-2">
           {cases.map((c, i) => {
             const out = run?.outputs?.[i];
             // A hidden case is judged by the server only, after Submit.
@@ -151,10 +149,10 @@ export default function Workspace({
             const hint = program && out && !out.error && !c.hidden && !passed ? closeHint(out.value, c.expected) : null;
             return (
               <li key={i} className="rounded-lg border border-line bg-surface p-3">
-                <p className="flex justify-between gap-3"><span>Case {i + 1}{c.hidden && ", hidden"}</span><span className={passed === undefined ? "text-ink-faint" : passed ? "text-good" : "text-bad"}>{passed === undefined ? "Not checked" : passed ? "Passed" : "Failed"}</span></p>
-                {!c.hidden && !program && <p className="mt-2 break-words font-mono text-xs text-ink-faint">{functionName}({c.args.map(show).join(", ")}) should give {show(c.expected)}{out && <><br />{out.error ? <span className="text-bad">{out.error}</span> : <>Yours gave {out.shown ?? show(out.value)}</>}</>}</p>}
+                <p className="flex justify-between gap-3"><span>Case {i + 1}{c.hidden && ", hidden"}</span><span className={passed === undefined ? "text-ink-faint" : passed ? "font-bold text-good" : "font-bold text-bad"}>{passed === undefined ? "Not checked" : passed ? "Passed" : "Failed"}</span></p>
+                {!c.hidden && !program && <p className="mt-2 break-words font-mono text-sm text-ink-faint">{functionName}({c.args.map(show).join(", ")}) should give {show(c.expected)}{out && <><br />{out.error ? <span className="text-bad">{out.error}</span> : <>Yours gave {out.shown ?? show(out.value)}</>}</>}</p>}
                 {!c.hidden && program && (
-                  <dl className="mt-2 space-y-2 text-xs text-ink-faint">
+                  <dl className="mt-2 space-y-2 text-sm text-ink-faint">
                     {c.args[0] !== "" && <Lines name="Input" text={c.args[0]} />}
                     <Lines name="Should print" text={c.expected} />
                     {out && <Lines name="Yours printed" text={out.shown || "Nothing"} />}

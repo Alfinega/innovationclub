@@ -17,12 +17,12 @@ export default async function QuestionPage({ params }: { params: Promise<{ id: s
       <ol className="space-y-3">
         {r.messages.map((m) => (
           <li key={m.id} className={`rounded-xl border p-4 ${m.userId === me.id ? "ml-6 border-brand/30 bg-brand/10" : "mr-6 border-line bg-surface"}`}>
-            <p className="text-xs text-ink-faint">{m.userId === me.id ? "You" : m.user.name}, {showTime(m.createdAt)}</p>
-            <p className="mt-1 whitespace-pre-line break-words text-sm">{m.body}</p>
+            <p className="text-sm text-ink-faint">{m.userId === me.id ? "You" : m.user.name}, {showTime(m.createdAt)}</p>
+            <p className="mt-1 whitespace-pre-line break-words">{m.body}</p>
           </li>
         ))}
       </ol>
-      {r.status === "CLOSED" ? <p className="mt-6 text-sm text-ink-faint">This question is closed.</p> : (
+      {r.status === "CLOSED" ? <p className="mt-6 text-ink-faint">This question is closed.</p> : (
         <Card className="mt-6">
           <ActionForm action={reply} submit="Send reply"><input type="hidden" name="requestId" value={r.id} /><Area label="Reply" name="body" required /></ActionForm>
           <div className="mt-4 border-t border-line pt-3"><ActionForm action={close} submit="Close this question" quiet className=""><input type="hidden" name="requestId" value={r.id} /></ActionForm></div>

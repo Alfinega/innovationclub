@@ -7,7 +7,10 @@ import "server-only";
 
 const BASE = "https://rtc.live.cloudflare.com/v1";
 
-export const realtimeReady = () => Boolean(process.env.CF_REALTIME_APP_ID && process.env.CF_REALTIME_APP_TOKEN);
+/** A setting without the space or line end that is easily pasted along with it. */
+const setting = (name: string) => process.env[name]?.trim() || undefined;
+
+export const realtimeReady = () => Boolean(setting("CF_REALTIME_APP_ID") && setting("CF_REALTIME_APP_TOKEN"));
 
 type Sdp = { type: "offer" | "answer"; sdp: string };
 type Track = { trackName?: string; mid?: string; sessionId?: string; errorCode?: string };
@@ -20,9 +23,9 @@ export class RealtimeError extends Error {
 
 async function call<T = Reply>(method: "GET" | "POST" | "PUT", path: string, body?: unknown): Promise<T> {
   if (!realtimeReady()) throw new RealtimeError("Live classes are not switched on yet.");
-  const res = await fetch(`${BASE}/apps/${process.env.CF_REALTIME_APP_ID}${path}`, {
+  const res = await fetch(`${BASE}/apps/${setting("CF_REALTIME_APP_ID")}${path}`, {
     method, cache: "no-store", signal: AbortSignal.timeout(15_000),
-    headers: { Authorization: `Bearer ${process.env.CF_REALTIME_APP_TOKEN}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${setting("CF_REALTIME_APP_TOKEN")}`, "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const json = (await res.json().catch(() => ({}))) as T & Reply;
@@ -67,7 +70,7 @@ const STUN_ONLY = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.cloudfla
 
 /** Connection servers for one person's visit. Their pass runs out after the class closes. */
 export async function iceServers(seconds: number): Promise<{ urls: string | string[]; username?: string; credential?: string }[]> {
-  const id = process.env.CF_TURN_KEY_ID, token = process.env.CF_TURN_KEY_TOKEN;
+  const id = setting("CF_TURN_KEY_ID"), token = setting("CF_TURN_KEY_TOKEN");
   if (!id || !token) return STUN_ONLY;
   try {
     const res = await fetch(`${BASE}/turn/keys/${id}/credentials/generate-ice-servers`, {

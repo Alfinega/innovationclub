@@ -144,3 +144,19 @@ Run on the builder's computer, against a fresh local database, with `next start`
 | Earlier features: 45 checks of version 2, every page for each role | Browser runs | VERIFIED |
 | The real Cloudflare service, its two picture sizes, TURN on strict networks | Needs the keys | BLOCKED |
 | Real phones, Safari, Firefox, slow mobile data, more than 3 people in a class | | NOT VERIFIED |
+
+## V-2026-12-24-09: the new design, with live classes in it
+
+Run on the builder's computer, against a fresh local database, in Chromium.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | 89 of 89 | VERIFIED |
+| The hill: moves, draws nothing at rest, keys, drag, buttons, and the still picture for weak phones, data saver, slow links, reduced motion, no 3D and a lost picture | Browser run | VERIFIED |
+| Accessibility, light and dark, 390 and 1280 px, 32 pages and four roles | axe, no faults | VERIFIED |
+| Live classes in the new design | The 82 checks of V-2026-12-24-08 | VERIFIED |
+| No club choice, the 45 checks of version 2, every page for each role | Browser runs | VERIFIED |
+| 59 code challenges, 40 STEM questions, Python and JavaScript pages at 390 and 1280 px | Browser runs | VERIFIED |
+| Found and mended: on a phone, pressing Run right after typing did nothing, because the tab bar came back under the finger and took the press | JavaScript run at 390 px, 44 failures before and none after | VERIFIED |
+| Weight of the front page on a phone | 598 KB in all before, 252 KB now, in Chromium at a slowed 4G speed | VERIFIED |
+| A real phone, Safari, Firefox | | NOT VERIFIED |

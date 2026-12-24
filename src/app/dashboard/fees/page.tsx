@@ -32,19 +32,19 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHead label="Fees" title={only ? `${only.firstName} ${only.lastName}` : school.name} side={<SchoolPick me={me} schoolId={school.id} />}>A record of what students owe and what you have received. No money moves through this page.</PageHead>
+      <PageHead title="Fees" label={only ? `${only.firstName} ${only.lastName}` : school.name} side={<SchoolPick me={me} schoolId={school.id} />}>A record of what students owe and what you have received. No money moves through this page.</PageHead>
       <Stats items={[["Still to pay", ugx(left)], ["Received", ugx(charged - left)], ["Fees owing", owing.length], ["Past the due day", late.length]]} />
       {!only && <Pills label="Show" items={[{ href: `/dashboard/fees?show=owing${inSchool}`, text: "Still owing", on: !all }, { href: `/dashboard/fees?show=all${inSchool}`, text: "Everything", on: all }]} />}
       <div className="space-y-3">
         {(all ? rows : owing).map((r) => (
           <details key={r.id} className="rounded-xl border border-line bg-surface p-4">
-            <summary className="flex cursor-pointer flex-wrap items-center gap-3 text-sm">
-              <span className="basis-full font-medium sm:flex-1 sm:basis-0">{r.student.firstName} {r.student.lastName}<span className="block text-xs font-normal text-ink-faint">{r.title}, due {showDay(r.dueOn)}</span></span>
+            <summary className="flex cursor-pointer flex-wrap items-center gap-3">
+              <span className="basis-full font-medium sm:flex-1 sm:basis-0">{r.student.firstName} {r.student.lastName}<span className="block text-sm font-normal text-ink-faint">{r.title}, due {showDay(r.dueOn)}</span></span>
               <span>{r.left > 0 ? `${ugx(r.left)} left of ${ugx(r.amount)}` : ugx(r.amount)}</span>
               {r.left <= 0 ? <Badge tone="good">Paid</Badge> : late.includes(r) ? <Badge tone="bad">Late</Badge> : r.left < r.amount ? <Badge tone="gold">Part paid</Badge> : <Badge>Not paid</Badge>}
             </summary>
             {r.payments.length > 0 && (
-              <ul className="mt-4 space-y-2 border-t border-line pt-3 text-sm">
+              <ul className="mt-4 space-y-2 border-t border-line pt-3">
                 {r.payments.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-3">
                     <span className={`flex-1 ${p.cancelledAt ? "text-ink-faint line-through" : ""}`}>{ugx(p.amount)}, {words(p.method).toLowerCase()}{p.reference && `, ${p.reference}`}, {showDay(p.paidOn)}</span>

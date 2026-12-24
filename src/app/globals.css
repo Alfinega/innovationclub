@@ -1,58 +1,81 @@
 @import "tailwindcss";
 
+/*
+ * Daylight colours first: most visitors and students read this on a phone, often outdoors.
+ * Sky, leaf, red soil and gold come from the hill on the front page. Blue means "you can press this".
+ * Gold is only for points and demo day. Text colours all reach 4.5 to 1 on every surface they sit on.
+ */
 @theme {
-  --color-bg: #04040c;
-  --color-surface: #0a0a16;
-  --color-surface-2: #10101e;
-  --color-line: #1c1c34;
-  --color-ink: #e4e4f0;
-  --color-ink-muted: #ccccee;
-  --color-ink-faint: #9494b4;
-  --color-brand: #2c6fed;
-  --color-brand-dim: #1a52c4;
-  --color-brand-text: #6b9bf7;
-  --color-gold: #d4a843;
-  --color-good: #4ade80;
-  --color-bad: #f87171;
-  --font-display: "Syne Variable", sans-serif;
-  --font-body: "Outfit Variable", sans-serif;
-  --font-mono: "JetBrains Mono Variable", monospace;
-}
-
-/* The light look is for signed-in pages, which are often read outdoors on a phone. */
-:root { color-scheme: dark; }
-.light {
-  color-scheme: light;
-  --color-bg: #f6f7fc;
+  --color-bg: #f3f7fd;
   --color-surface: #ffffff;
-  --color-surface-2: #eceef7;
-  --color-line: #d5d9ea;
-  --color-ink: #12142a;
-  --color-ink-muted: #2f3356;
-  --color-ink-faint: #5a5f82;
-  --color-brand-text: #1a52c4;
-  --color-gold: #8a6410;
-  --color-good: #166534;
-  --color-bad: #b91c1c;
+  --color-surface-2: #e6eefa;
+  --color-line: #cddaec;
+  --color-edge: #74859f;
+  --color-ink: #0e1d3a;
+  --color-ink-muted: #2c3f61;
+  --color-ink-faint: #4d5e7b;
+  --color-brand: #1f5fe0;
+  --color-brand-dim: #174ab3;
+  --color-brand-text: #174fc0;
+  --color-gold: #855800;
+  --color-gold-fill: #f3b52f;
+  --color-good: #146c37;
+  --color-leaf: #2f9150;
+  --color-soil: #b04f33;
+  --color-bad: #b0271e;
+  --font-display: "Ubuntu Sans Variable", "Ubuntu", system-ui, sans-serif;
+  --font-body: "Ubuntu Sans Variable", "Ubuntu", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
-html { scroll-behavior: smooth; }
-body { font-variant-numeric: lining-nums; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); }
+/* Dark follows the device until someone chooses for themselves; the choice is a class on <html>. */
+:root { color-scheme: light; }
+:root.dark {
+  color-scheme: dark;
+  --color-bg: #0b1427;
+  --color-surface: #131f38;
+  --color-surface-2: #1c2b49;
+  --color-line: #2b3d60;
+  --color-edge: #7186ab;
+  --color-ink: #edf3fd;
+  --color-ink-muted: #cbd7ea;
+  --color-ink-faint: #a3b4d0;
+  --color-brand: #2c6fed;
+  --color-brand-dim: #1f5bd0;
+  --color-brand-text: #92b8ff;
+  --color-gold: #f5c65c;
+  --color-good: #69d897;
+  --color-leaf: #4fb56f;
+  --color-soil: #d97a5c;
+  --color-bad: #ffa096;
+}
+.look-sun { display: none; }
+.dark .look-sun { display: inline; }
+.dark .look-moon { display: none; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { font-variant-numeric: lining-nums; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); font-weight: 430; line-height: 1.55; }
 ::selection { background: var(--color-brand); color: #fff; }
-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-brand-text); outline-offset: 2px; }
+@layer base {
+  h1, h2, h3 { text-wrap: balance; line-height: 1.15; }
+  summary { cursor: pointer; padding-block: 0.6rem; }
+}
 
 .field {
-  width: 100%; margin-top: 0.375rem; border-radius: 0.5rem; padding: 0.55rem 0.75rem;
-  background: var(--color-surface-2); border: 1px solid var(--color-line); color: var(--color-ink); font-size: 0.925rem;
+  width: 100%; min-height: 2.75rem; margin-top: 0.375rem; border-radius: 0.5rem; padding: 0.55rem 0.75rem;
+  background: var(--color-surface); border: 1px solid var(--color-edge); color: var(--color-ink); font-size: 1rem;
 }
-.field:focus { border-color: var(--color-brand); outline: none; }
+.field:focus { border-color: var(--color-brand-text); outline: 2px solid var(--color-brand-text); outline-offset: 0; }
 
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee-track { animation: marquee 30s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none; }
   html { scroll-behavior: auto; }
+  *, ::before, ::after { transition-duration: 0s !important; }
 }
 
-.look-moon, .light .look-sun { display: none; }
-.light .look-moon { display: inline; }
+/* The phone keyboard needs the room more than the tab bar does. The bar waits a moment before it comes back:
+   pressing a button right under it ends the typing first, and the bar would take that press. */
+@media (max-width: 767px) {
+  .tab-bar { transition: visibility 0s 0.5s; }
+  body:has(.field:focus) .tab-bar { visibility: hidden; transition: none; }
+}

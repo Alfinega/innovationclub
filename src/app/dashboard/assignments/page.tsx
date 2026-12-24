@@ -25,7 +25,7 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHead label="Assignments" title={staff ? school.name : "Your assignments"} side={<SchoolPick me={me} schoolId={school.id} />}>{staff ? "Set work, then open it to read and mark what students hand in." : "Open one to read it and hand in your work."}</PageHead>
+      <PageHead title="Assignments" label={staff ? school.name : undefined} side={<SchoolPick me={me} schoolId={school.id} />}>{staff ? "Set work, then open it to read and mark what students hand in." : "Open one to read it and hand in your work."}</PageHead>
       <Table
         head={["Title", "Kind", "Due", staff ? "Handed in" : "Your work"]}
         empty="No assignments yet"
@@ -45,7 +45,7 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
         })}
       />
       {staff && (
-        <Card title="Set an assignment" className="mt-8 max-w-2xl">
+        <Card id="new" title="Set an assignment" className="mt-8 max-w-2xl">
           <ActionForm action={addAssignment} submit="Add assignment">
             <input type="hidden" name="schoolId" value={school.id} />
             <Field label="Title" name="title" maxLength={120} required />

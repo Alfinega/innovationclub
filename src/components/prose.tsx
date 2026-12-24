@@ -15,7 +15,7 @@ export default function Prose({ text }: { text: string }) {
   // Odd pieces are the insides of ``` fences.
   text.replaceAll("\r\n", "\n").split(/^```.*\n?/m).forEach((piece, n) => {
     if (n % 2) {
-      blocks.push(<pre key={n} className="overflow-x-auto rounded-lg border border-line bg-surface-2 p-4 font-mono text-sm">{piece.replace(/\n$/, "")}</pre>);
+      blocks.push(<pre key={n} className="overflow-x-auto rounded-lg border border-line bg-surface-2 p-4 font-mono">{piece.replace(/\n$/, "")}</pre>);
       return;
     }
     piece.split(/\n{2,}/).forEach((raw, i) => {
@@ -23,7 +23,7 @@ export default function Prose({ text }: { text: string }) {
       const key = `${n}-${i}`;
       if (!block) return;
       const lines = block.split("\n");
-      if (block.startsWith("## ")) blocks.push(<h2 key={key} className="pt-3 font-display text-lg font-bold text-ink">{inline(block.slice(3))}</h2>);
+      if (block.startsWith("## ")) blocks.push(<h2 key={key} className="pt-3 text-lg font-bold text-ink">{inline(block.slice(3))}</h2>);
       else if (lines.every((l) => /^- /.test(l))) blocks.push(<ul key={key} className="list-disc space-y-1.5 pl-5">{lines.map((l, j) => <li key={j}>{inline(l.slice(2))}</li>)}</ul>);
       else if (lines.every((l) => /^\d+\. /.test(l))) blocks.push(<ol key={key} className="list-decimal space-y-1.5 pl-5">{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\d+\. /, ""))}</li>)}</ol>);
       else blocks.push(<p key={key} className="whitespace-pre-line">{inline(block)}</p>);

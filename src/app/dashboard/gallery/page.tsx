@@ -15,7 +15,7 @@ export default async function GalleryPage() {
   ]);
   return (
     <>
-      <PageHead label="Gallery" title="Student projects">Projects you add here show on the public Projects page. Use a first name and one initial for each student.</PageHead>
+      <PageHead title="Gallery">Projects you add here show on the public Projects page. Use a first name and one initial for each student.</PageHead>
       <Table head={["Project", "Students", "Trimester", "School", ""]} empty="No projects yet" rows={projects.map((p) => ({ key: p.id, cells: [<a key="a" href={p.url} target="_blank" rel="noopener noreferrer" className={linkClass}>{p.title}</a>, p.studentNames, p.trimester, p.school.name, <ActionForm key="r" action={removeProject} submit="Remove" quiet className="" confirm={`Remove "${p.title}" from the public page?`}><input type="hidden" name="projectId" value={p.id} /></ActionForm>] }))} />
       <Card title="Add a project" className="mt-8 max-w-2xl">
         <ActionForm action={addProject} submit="Add project">

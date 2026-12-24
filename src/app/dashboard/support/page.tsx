@@ -19,7 +19,7 @@ export default async function SupportPage() {
   });
   return (
     <>
-      <PageHead label="Support" title={student ? "Get help" : "Questions"}>{student ? "Ask your patron about a lesson, book time with them, report a problem or share an idea." : "Questions from students, with the ones that still wait for an answer first."}</PageHead>
+      <PageHead title="Support">{student ? "Ask your patron about a lesson, book time with them, report a problem or share an idea." : "Questions from students, with the ones that still wait for an answer first."}</PageHead>
       <Table head={["Subject", ...(student ? [] : ["From"]), "About", "Last change", "State"]} empty="No questions yet" rows={list.map((r) => ({ key: r.id, cells: [<Link key="s" href={`/dashboard/support/${r.id}`} className={linkClass}>{r.subject}</Link>, ...(student ? [] : [r.user.name]), words(r.kind), showDay(r.updatedAt), <Badge key="b" tone={TONE[r.status]}>{r.status === "OPEN" ? "Waiting" : words(r.status)}</Badge>] }))} />
       <Card title="Ask something" className="mt-8 max-w-2xl">
         <ActionForm action={ask} submit="Send">

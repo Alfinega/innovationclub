@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -14,9 +13,8 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const session = await db.clubSession.findUnique({ where: { id: (await params).id } });
   const place = session && placeIn(me, session);
   if (!session || !place || !session.online) notFound();
-  const light = (await cookies()).get("look")?.value === "light";
   return (
-    <div id="app" className={`min-h-screen bg-bg text-ink ${light ? "light" : ""}`}>
+    <div className="min-h-screen bg-bg text-ink">
       <main id="main" className="mx-auto max-w-7xl px-4 py-5 sm:px-6"><Room id={session.id} host={place === "host"} title={session.title} when={`${showTime(session.startsAt)}, ${session.minutes} minutes`} /></main>
     </div>
   );

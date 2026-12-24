@@ -6,10 +6,9 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { TRACKS, words } from "@/lib/format";
 import { POINTS, codeLanguage, percent } from "@/lib/rules";
-import { Badge, Empty, PageHead, Pills, Stats, type Tone } from "@/components/ui";
+import { Empty, PageHead, Pills, Stats, linkClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Practice" };
-const LEVEL: Record<string, Tone> = { EASY: "good", MEDIUM: "gold", HARD: "bad" };
 
 export default async function PracticePage({ searchParams }: { searchParams: Promise<{ track?: string }> }) {
   const me = await requireUser();
@@ -18,36 +17,59 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   const [all, finished] = await Promise.all([
     db.challenge.findMany({
       where: { published: true },
-      orderBy: [{ track: "asc" }, { difficulty: "asc" }, { createdAt: "asc" }],
+      orderBy: [{ track: "asc" }, { difficulty: "asc" }, { title: "asc" }],
       select: { id: true, slug: true, title: true, track: true, difficulty: true, kind: true, lessonId: true, lesson: { select: { title: true, slug: true } }, solves: { where: { userId: me.id } }, _count: { select: { solves: true } } },
     }),
     db.lessonProgress.findMany({ where: { userId: me.id }, select: { lessonId: true } }),
   ]);
   const open = new Set(finished.map((f) => f.lessonId));
+  type Item = (typeof all)[number];
+  const locked = (c: Item) => me.role === "STUDENT" && c.lessonId !== null && !open.has(c.lessonId);
   const list = all.filter((c) => !track || c.track === track);
   const solved = list.filter((c) => c.solves.length);
+  const filter = (t: string) => `/dashboard/practice?track=${t}`;
+
+  const card = (c: Item) => {
+    const shut = locked(c), done = c.solves.length > 0;
+    return (
+      <li key={c.id}>
+        <Link
+          href={shut ? `/dashboard/lessons/${c.lesson!.slug}` : `/dashboard/practice/${c.slug}`}
+          className={`flex h-full items-start gap-3 rounded-xl border p-4 hover:border-brand-text ${shut ? "border-dashed border-edge" : "border-line bg-surface"}`}
+        >
+          <div className="flex-1">
+            <h3 className="text-lg font-medium leading-snug">{c.title}</h3>
+            <p className="mt-1 text-ink-faint">{shut ? `Opens after "${c.lesson!.title}"` : `${words(c.difficulty)}, ${POINTS[c.difficulty]} points, ${c.kind === "CODE" ? `write ${codeLanguage(c.track)}` : "quiz"}`}</p>
+          </div>
+          {done ? <CheckCircle2 size={22} className="shrink-0 text-good" aria-label="Solved" /> : shut && <Lock size={18} className="mt-0.5 shrink-0 text-ink-faint" aria-label="Locked" />}
+        </Link>
+      </li>
+    );
+  };
+  // With no subject picked, each one shows only the next few to try. The full list is one press away.
+  const groups: { name: string; items: Item[]; more?: { href: string; text: string } }[] = track
+    ? Object.keys(POINTS).map((level) => ({ name: words(level), items: list.filter((c) => c.difficulty === level) }))
+    : Object.entries(TRACKS).map(([k, name]) => {
+        const items = all.filter((c) => c.track === k);
+        const next = [...items].sort((a, b) => Number(a.solves.length > 0) - Number(b.solves.length > 0) || Number(locked(a)) - Number(locked(b)));
+        return { name, items: next.slice(0, 3), more: { href: filter(k), text: `${items.filter((c) => c.solves.length).length} of ${items.length} solved` } };
+      });
+
   return (
     <>
-      <PageHead label="Practice" title="Solve, score, repeat">Easy pays {POINTS.EASY} points, medium {POINTS.MEDIUM} and hard {POINTS.HARD}. Code pays in full however many tries it takes. A quiz pays half on the second try and nothing after that.</PageHead>
+      <PageHead title="Practice">Easy pays {POINTS.EASY} points, medium {POINTS.MEDIUM} and hard {POINTS.HARD}. Code pays in full however many tries it takes. A quiz pays half on the second try and nothing after that.</PageHead>
+      <Pills label="Subject" items={[{ href: "/dashboard/practice", text: "All", on: !track }, ...Object.entries(TRACKS).map(([k, text]) => ({ href: filter(k), text, on: track === k }))]} />
       <Stats items={[["Solved here", `${solved.length} of ${list.length}`], ["Points here", solved.reduce((s, c) => s + c.solves[0].points, 0)], ["Finished", `${percent(solved.length, list.length) ?? 0}%`]]} />
-      <Pills label="Subject" items={[{ href: "/dashboard/practice", text: "All", on: !track }, ...Object.entries(TRACKS).map(([k, text]) => ({ href: `/dashboard/practice?track=${k}`, text, on: track === k }))]} />
       {list.length === 0 && <Empty title="No challenges here yet">Pick another subject.</Empty>}
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {list.map((c) => {
-          const locked = me.role === "STUDENT" && c.lessonId !== null && !open.has(c.lessonId);
-          const body = (
-            <>
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="font-medium">{c.title}</h2>
-                {c.solves.length ? <CheckCircle2 size={18} className="shrink-0 text-good" aria-label="Solved" /> : locked && <Lock size={16} className="shrink-0 text-ink-faint" aria-label="Locked" />}
-              </div>
-              <p className="mt-3 flex flex-wrap gap-1.5"><Badge tone={LEVEL[c.difficulty]}>{words(c.difficulty)}, {POINTS[c.difficulty]} points</Badge><Badge>{TRACKS[c.track]}</Badge><Badge>{c.kind === "CODE" ? `Write ${codeLanguage(c.track)}` : "Quiz"}</Badge></p>
-              <p className="mt-3 text-xs text-ink-faint">{locked ? `Finish "${c.lesson!.title}" to open this` : `Solved by ${c._count.solves}`}</p>
-            </>
-          );
-          return <li key={c.id}><Link href={locked ? `/dashboard/lessons/${c.lesson!.slug}` : `/dashboard/practice/${c.slug}`} className={`block h-full rounded-xl border border-line bg-surface p-4 hover:border-ink-faint ${locked ? "opacity-70" : ""}`}>{body}</Link></li>;
-        })}
-      </ul>
+      {groups.filter((g) => g.items.length).map((g) => (
+        <section key={g.name} className="mb-8">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
+            <h2 className="text-xl font-bold">{g.name}</h2>
+            {g.more && <Link href={g.more.href} className={`${linkClass} inline-flex min-h-11 items-center`}>{g.more.text}, see all<span className="sr-only"> {g.name}</span></Link>}
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{g.items.map(card)}</ul>
+        </section>
+      ))}
     </>
   );
 }

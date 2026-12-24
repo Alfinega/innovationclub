@@ -79,3 +79,18 @@ Earlier changes are in [[changelog/_index]].
 - **Database:** five new columns on `club_sessions` and two new tables, `live_seats` and `live_messages`. Nothing dropped. `joinUrl` stays, unused.
 - **Not included, though EDUCOM has them:** whiteboard, breakout rooms, waiting room.
 - **Decisions:** D-2026-12-24-27 to 31. **Risks:** R-2026-12-24-18 to 21. **Checks:** V-2026-12-24-08.
+
+## C-2026-12-24-10: a new design for the whole site
+
+- **Asked for by the owner** on 2026-12-24 at 15:59 Kampala: "make the 3d design at the website front carry sense, infact employ ui and ux sklills and please redesign the interface". Built for a preview. Going live needs a separate yes.
+- **The front page:** the 3D ball is gone. In its place is a hill with six terraces, one for each trimester, and on each terrace stands what students build in it. A student in the club's blue walks up between them. Six buttons, the arrow keys or a drag move the view. `src/components/hill/`.
+- **The look:** daylight colours, dark when the device asks for it or the person chooses it, one family of letters (Ubuntu Sans), text of 16 px and more, buttons 44 px high.
+- **On a phone:** a menu on the public pages, and a tab bar with More on the signed-in ones.
+- **Menus:** the 17 links an admin had in one list are in named groups. A page's title is the word in the menu that leads to it.
+- **Home:** a student sees the next lesson, what is coming up and their climb before any number. Staff see what waits for them first, with "Set work", "Plan a session" and "Add a student" beside it.
+- **Practice:** 114 challenges are grouped by subject and level.
+- **Not changed:** what any feature does, the curriculum, the club's name, the prize page's address and words. The prize page takes the new colours and letters.
+- **Removed packages:** `@babylonjs/core`, Syne, Outfit. **Added:** `@fontsource-variable/ubuntu-sans`.
+- **Decisions:** D-2026-12-24-32 to 36. **Risks:** R-2026-12-24-22, 23. **Checks:** V-2026-12-24-09.
+
+Amendment to C-2026-12-24-09 and 10, 2026-12-24 at 17:53 Kampala: the owner added the keys and said "push straight to production", for live classes and the new design together, and for the rest of EDUCOM's live class features as they are built. `scripts/check-live-keys.ts` is new: the build log says whether the four settings are there and whether Cloudflare accepts them, never a value.

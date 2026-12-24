@@ -13,12 +13,12 @@ export default async function CompetitionsPage() {
   const list = await db.competition.findMany({ orderBy: { startsOn: "desc" }, include: { entries: { include: { school: { select: { name: true } }, student: { select: { firstName: true, lastName: true } } }, orderBy: [{ category: "asc" }] } } });
   return (
     <>
-      <PageHead label="Competitions" title="Competitions and entries">Add one, and each school&apos;s patron builds a team for it on their Teams page.</PageHead>
+      <PageHead title="Competitions">Add one, and each school&apos;s patron builds a team for it on their Teams page.</PageHead>
       {!list.length && <Empty title="No competitions yet" />}
       <div className="space-y-6">
         {list.map((c) => (
           <Card key={c.id} title={c.name} side={<span className="flex items-center gap-3"><Badge tone={c.open ? "good" : "plain"}>{c.open ? "Entries open" : "Closed"}</Badge><ActionForm action={toggleCompetition} submit={c.open ? "Close entries" : "Open again"} quiet className=""><input type="hidden" name="competitionId" value={c.id} /></ActionForm></span>}>
-            <p className="mb-4 text-sm text-ink-faint">{c.stage}, {showDay(c.startsOn)} to {showDay(c.endsOn)}{c.feePerLearner > 0 && `, ${ugx(c.feePerLearner)} for each student`}</p>
+            <p className="mb-4 text-ink-faint">{c.stage}, {showDay(c.startsOn)} to {showDay(c.endsOn)}{c.feePerLearner > 0 && `, ${ugx(c.feePerLearner)} for each student`}</p>
             <Table head={["Category", "Student", "School", "State"]} empty="No entries yet" rows={c.entries.map((e) => ({ key: e.id, cells: [e.category, `${e.student.firstName} ${e.student.lastName}`, e.school.name, words(e.status)] }))} />
           </Card>
         ))}
