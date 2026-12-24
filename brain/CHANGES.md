@@ -120,3 +120,4 @@ Amendment to C-2026-12-24-09, 2026-12-24: the line "Not included, though EDUCOM 
 - **Presses:** starting today's class 4 before, 2 now. Accepting many registrations: one tick for each before, 3 presses in all now. Seeing whether patrons have signed in: 3 before, none now.
 - **New files:** `src/components/{NavWait,ShareLink,NoSchool,TickAll}.tsx`, `src/app/dashboard/error.tsx`.
 - **Decisions:** D-2026-12-24-41. **Checks:** V-2026-12-24-11.
+- **Also mended:** on a computer, Home opened part of the way down after signing in or by its link. Its parts now sit in one box, and links no longer scroll smoothly between pages (`data-scroll-behavior` on the page). All 61 menu moves of four roles open at the top.

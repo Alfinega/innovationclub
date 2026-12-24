@@ -17,7 +17,7 @@ const LOOK = `(function(){var m=document.cookie.match(/(?:^|; )look=(light|dark)
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html data-scroll-behavior="smooth" lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: LOOK }} /></head>
       <body className="min-h-screen antialiased">{children}</body>
     </html>

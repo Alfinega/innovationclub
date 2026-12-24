@@ -16,7 +16,8 @@ import { Badge, Card, Empty, PageHead, Stats, ToDo, buttonClass, linkClass, seco
 
 export default async function HomePage() {
   const me = await requireUser();
-  return me.role === "STUDENT" ? <StudentHome me={me} /> : me.role === "ADMIN" ? <AdminHome /> : <StaffHome me={me} />;
+  // One box around it all: with several side by side, moving here by a link opened the page part of the way down.
+  return <div>{me.role === "STUDENT" ? <StudentHome me={me} /> : me.role === "ADMIN" ? <AdminHome /> : <StaffHome me={me} />}</div>;
 }
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400_000);
