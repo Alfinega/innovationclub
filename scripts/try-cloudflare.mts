@@ -17,7 +17,7 @@ const title = "Cloudflare try", tokens: string[] = []; let id = "";
 async function closing() {
   const app = process.env.CF_REALTIME_APP_ID?.trim(), token = process.env.CF_REALTIME_APP_TOKEN?.trim();
   const cf = async (method: string, path: string, body?: unknown) => { const r = await fetch(`https://rtc.live.cloudflare.com/v1/apps/${app}${path}`, { method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body) }); return { status: r.status, ...(await r.json().catch(() => ({}))) }; };
-  const b = await pw.launch({ executablePath: await chromium.executablePath(), headless: true, args: ["--no-sandbox", "--headless=new", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
+  const b = await pw.launch({ executablePath: await chromium.executablePath(), headless: true, args: ["--no-sandbox", "--headless=new", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-select-desktop-capture-source=Entire screen", "--auto-accept-this-tab-capture", "--autoplay-policy=no-user-gesture-required"] });
   for (const how of ["inactive", "stop"]) {
     const g = await (await b.newContext({ permissions: ["camera", "microphone"] })).newPage(); await g.goto(B + "/login"); await g.exposeFunction("cf", cf);
     const out = await g.evaluate(`(async () => {
@@ -51,10 +51,8 @@ async function main() {
   const patron = await who("demo.patron");
   id = (await db.clubSession.create({ data: { title, startsAt: new Date(), minutes: 60, online: true, schoolId: patron.schoolId! } })).id;
   for (let i = 0; i < 40; i++) { if (await fetch(B + "/login").then((r) => r.ok, () => false)) break; await wait(500); }
-  await closing().catch((e) => console.log('[try] closing stopped', String(e).slice(0, 300)));
-  if (process.env.ONLY_CLOSING !== "no") return;
   const person = async (username: string, relay = false) => {
-    const b = await pw.launch({ executablePath: await chromium.executablePath(), headless: true, args: ["--no-sandbox", "--headless=new", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
+    const b = await pw.launch({ executablePath: await chromium.executablePath(), headless: true, args: ["--no-sandbox", "--headless=new", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--auto-select-desktop-capture-source=Entire screen", "--auto-accept-this-tab-capture", "--autoplay-policy=no-user-gesture-required"] });
     const c = await b.newContext({ viewport: { width: relay ? 390 : 1280, height: 844 }, permissions: ["camera", "microphone"] });
     const token = newToken(); tokens.push(sha256(token)); await db.authSession.create({ data: { id: sha256(token), userId: (await who(username)).id, expiresAt: new Date(Date.now() + 600_000) } });
     await c.addCookies([{ name: "ic_session", value: token, url: B, httpOnly: true }]);
@@ -81,6 +79,9 @@ async function main() {
   await until("the student may speak", () => far.getByRole("button", { name: "Unmute" }).isVisible()); await press(far, "Unmute");
   await until("the teacher hears the student", async () => (await teacher.locator("audio").count()) > 0 && loud(teacher)); await until("and so does the other student", async () => (await near.locator("audio").count()) === 2);
   await press(teacher, "Turn camera off"); await until("camera off reaches students", async () => /camera is off/.test(await near.innerText("main"))); await press(teacher, "Turn camera on"); console.log("[try] just after:", JSON.stringify([await lines(teacher), await lines(near)])); await until("and it comes back", () => moves(near)); console.log("[try] later:", JSON.stringify([await lines(teacher), await lines(near)])); await until("also over the relay", () => moves(far));
+  if (await press(teacher, "Share screen").then(() => wait(3000)).then(() => teacher.getByRole("button", { name: "Stop sharing" }).isVisible()).catch(() => false)) { await until("the screen arrives too", async () => (await near.locator("video").count()) === 2); await press(teacher, "Stop sharing"); await until("and goes", async () => (await near.locator("video").count()) === 1); await press(teacher, "Share screen"); await until("and comes again", async () => (await near.locator("video").count()) === 2); await press(teacher, "Stop sharing"); } else console.log("[try] no screen to share here");
+  await press(teacher, /^Mute Brian/); await until("staff mute the student", async () => (await near.locator("audio").count()) === 1);
+  await press(far, "Raise hand"); await until("the hand is up again", async () => /has a hand up/.test(await teacher.innerText("main"))); await press(teacher, /^Let speak Brian/); await until("allowed again", () => far.getByRole("button", { name: "Unmute" }).isVisible()); await press(far, "Unmute"); await until("and heard again", async () => (await near.locator("audio").count()) === 2 && loud(teacher));
   await near.getByText("Sound only").click(); await until("sound only drops the picture", async () => !(await near.locator("video").count())); await near.getByText("Small picture").click(); await until("and it comes back too", () => moves(near));
   await near.getByText("Clear picture").click(); await until("the clear picture is bigger", async () => (await sizes(near)).some((x) => parseInt(x) >= 640));
   const ask = (g, body) => g.evaluate(`fetch("/api/class/${id}", { method: "POST", headers: { "content-type": "application/json" }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.status)`);

@@ -108,7 +108,16 @@ export class LiveLink {
 
   private async drop(lines: RTCRtpTransceiver[], kind: Kind | null) {
     const mids = lines.map((l) => l.mid);
-    lines.forEach((l) => { l.direction = "inactive"; });
+    // What this side sent is ended for good. Only made "inactive", a camera sent in two sizes gets an answer the
+    // browser refuses, and after that the whole connection is stuck. What it received stays "inactive", to be used
+    // again, since a connection with every place ended can't be used at all. Both tried against Cloudflare itself.
+    if (kind) {
+      if (this.pc.getTransceivers().every((l) => lines.includes(l) || l.direction === "stopped")) {
+        await this.post({ op: "close", mids, offer: await this.pc.createOffer(), kind }).catch(() => undefined);
+        return this.die();
+      }
+      lines.forEach((l) => l.stop());
+    } else lines.forEach((l) => { l.direction = "inactive"; });
     try {
       const offer = await this.offer();
       const { answer } = await this.post<{ answer?: Sdp }>({ op: "close", mids, offer, kind });
