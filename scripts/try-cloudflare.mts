@@ -10,7 +10,7 @@ const need = createRequire("/tmp/try/package.json"), { chromium: pw } = need("pl
 const B = "http://localhost:3111", server = spawn("npx", ["next", "start", "-p", "3111"], { stdio: "ignore", detached: true });
 let bad = 0; const ok = (t: string, c: unknown, x: unknown = "") => { if (!c) bad++; console.log(`[try] ${c ? "pass" : "FAIL"} ${t} ${c && !x ? "" : JSON.stringify(x)}`); };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const until = async (t: string, f: () => Promise<unknown>, ms = 25000) => { const from = Date.now(); let v: unknown; while (Date.now() - from < ms) { v = await f().catch(() => null); if (v) return ok(t, true, `${((Date.now() - from) / 1000).toFixed(1)} s`); await wait(300); } ok(t, false, v); };
+const until = async (t: string, f: () => Promise<unknown>, ms = 25000) => { const from = Date.now(); let v: unknown, why = ""; while (Date.now() - from < ms) { v = await f().catch((e) => { why = String(e).split("\n")[0].slice(0, 200); return null; }); if (v) return ok(t, true, `${((Date.now() - from) / 1000).toFixed(1)} s`); await wait(300); } ok(t, false, why || v); };
 const title = "Cloudflare try", tokens: string[] = []; let id = "";
 async function main() {
   const who = async (username: string) => (await db.user.findFirstOrThrow({ where: { username } }));
@@ -26,7 +26,9 @@ async function main() {
       window.RTCPeerConnection = class extends R { constructor(o: RTCConfiguration = {}) { if (only) o = { ...o, iceTransportPolicy: "relay", iceServers: (o.iceServers ?? []).map((s) => ({ ...s, urls: [s.urls].flat().filter((u) => u.startsWith("turns:") && u.includes("443")) })).filter((s) => s.urls.length) }; super(o); all.push(this); } }; }, relay);
     const g = await c.newPage(); g.on("dialog", (d: { accept(): void }) => d.accept()); await g.goto(`${B}/class/${id}`); return g;
   };
-  const moves = (g: any) => g.evaluate(async () => { const v = [...document.querySelectorAll("video")], n = () => v.map((x) => x.getVideoPlaybackQuality().totalVideoFrames), a = n(); await new Promise((r) => setTimeout(r, 2000)); const z = n(); return v.some((x, i) => x.videoWidth > 0 && z[i] - a[i] > 5); });
+  // Written as text, because the tool that runs this file adds helpers the page doesn't have.
+  const moves = (g) => g.evaluate(`(async () => { const v = [...document.querySelectorAll("video")], a = v.map((x) => x.getVideoPlaybackQuality().totalVideoFrames); await new Promise((r) => setTimeout(r, 2000)); return v.some((x, i) => x.videoWidth > 0 && x.getVideoPlaybackQuality().totalVideoFrames - a[i] > 5); })()`);
+  const sizes = (g) => g.evaluate(`[...document.querySelectorAll("video")].map((x) => x.videoWidth + "x" + x.videoHeight)`);
   const loud = (g: any) => g.evaluate(async () => { const t = [...document.querySelectorAll("audio")].map((a) => (a.srcObject as MediaStream)?.getAudioTracks()[0]).filter(Boolean); const c = new AudioContext(); let m = 0; const as = t.map((x) => { const a = c.createAnalyser(); c.createMediaStreamSource(new MediaStream([x])).connect(a); return a; }); for (let i = 0; i < 60; i++) { for (const a of as) { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); m = Math.max(m, ...d.map(Math.abs)); } await new Promise((r) => setTimeout(r, 50)); } return m > 0.01; });
   const path = (g: any) => g.evaluate(async () => { const out: string[] = []; for (const pc of (window as any).all) { if (pc.connectionState !== "connected") continue; const s = await pc.getStats(); s.forEach((x: any) => { if (x.type === "transport" && x.selectedCandidatePairId) { const p = s.get(x.selectedCandidatePairId), l = s.get(p.localCandidateId); out.push(`${l.candidateType} ${l.relayProtocol ?? l.protocol}, ${Math.round((p.currentRoundTripTime ?? 0) * 1000)} ms`); } }); } return out; });
   const press = (g: any, name: string | RegExp) => g.getByRole("button", { name, exact: typeof name === "string" }).first().click();
@@ -37,6 +39,7 @@ async function main() {
   ok("the first hears the teacher", await loud(near)); ok("the second hears the teacher", await loud(far));
   await until("both are reported as seeing and hearing", async () => ((await teacher.innerText("main")).match(/Sees and hears the class/g) ?? []).length === 2);
   console.log("[try] ways:", JSON.stringify([await path(teacher), await path(near), await path(far)]));
+  console.log("[try] pictures:", JSON.stringify([await sizes(near), await sizes(far)]));
   await press(far, "Raise hand"); await until("the hand is seen", async () => /has a hand up/.test(await teacher.innerText("main"))); await press(teacher, /^Let speak Brian/);
   await until("the student may speak", () => far.getByRole("button", { name: "Unmute" }).isVisible()); await press(far, "Unmute");
   await until("the teacher hears the student", async () => (await teacher.locator("audio").count()) > 0 && loud(teacher)); await until("and so does the other student", async () => (await near.locator("audio").count()) === 2);

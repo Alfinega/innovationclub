@@ -303,7 +303,7 @@ export default function Board({ items, canDraw, canUndo, canRedo, onStep, childr
         <span className="ml-auto flex items-center gap-1">
           <ToolButton label="Zoom out" onClick={() => zoomTo(view.z / 1.4)}><ZoomOut aria-hidden size={18} /></ToolButton>
           <ToolButton label="Zoom in" onClick={() => zoomTo(view.z * 1.4)}><ZoomIn aria-hidden size={18} /></ToolButton>
-          <ToolButton label="Show the whole board" onClick={fit}>Fit</ToolButton>
+          <ToolButton label="Fit the whole board" onClick={fit}>Fit</ToolButton>
         </span>
       </div>
       {/* The same shape on every screen, so a drawing lands in the same place for everyone. */}
