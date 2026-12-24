@@ -125,6 +125,9 @@ export class LiveLink {
       const r = await this.post<{ offer?: Sdp; tracks: { trackName?: string; mid?: string; errorCode?: string }[] }>({ op: "pull", tracks: fresh.map(({ sessionId, trackName, rid }) => ({ sessionId, trackName, rid })) });
       if (r.offer) {
         await this.pc.setRemoteDescription(r.offer);
+        // The service gives a new picture a place that an earlier one left. That place was closed on this side, and
+        // an offer alone doesn't open it: the answer would say "nothing, please", and the picture would never come.
+        for (const line of this.pc.getTransceivers()) if (r.tracks.some((t) => t.mid && t.mid === line.mid && !t.errorCode)) line.direction = "recvonly";
         const answer = await this.pc.createAnswer();
         await this.pc.setLocalDescription(answer);
         await this.post({ op: "renegotiate", answer: { type: "answer", sdp: answer.sdp } });

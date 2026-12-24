@@ -45,6 +45,10 @@ async function main() {
   await until("the teacher hears the student", async () => (await teacher.locator("audio").count()) > 0 && loud(teacher)); await until("and so does the other student", async () => (await near.locator("audio").count()) === 2);
   await press(teacher, "Turn camera off"); await until("camera off reaches students", async () => /camera is off/.test(await near.innerText("main"))); await press(teacher, "Turn camera on"); await until("and it comes back", () => moves(near)); await until("also over the relay", () => moves(far));
   await near.getByText("Sound only").click(); await until("sound only drops the picture", async () => !(await near.locator("video").count())); await near.getByText("Small picture").click(); await until("and it comes back too", () => moves(near));
+  await near.getByText("Clear picture").click(); await until("the clear picture is bigger", async () => (await sizes(near)).some((x) => parseInt(x) >= 640));
+  const ask = (g, body) => g.evaluate(`fetch("/api/class/${id}", { method: "POST", headers: { "content-type": "application/json" }, body: ${JSON.stringify(JSON.stringify(body))} }).then((r) => r.status)`);
+  ok("breakout rooms open", (await ask(teacher, { op: "rooms-open", rooms: 2 })) === 200); await until("the picture stops inside a room", async () => !(await near.locator("video").count()) || !(await moves(near)));
+  ok("breakout rooms close", (await ask(teacher, { op: "rooms-close" })) === 200); await until("everyone sees the teacher again", () => moves(near)); await until("over the relay as well", () => moves(far)); ok("and hears them", await loud(near));
   await near.reload(); await press(near, /^Join/); await until("a student who reloads is back in", () => moves(near));
   await press(teacher, /^End/); await until("the class ends for students", async () => /ended/i.test(await near.innerText("main")));
 }
