@@ -1,7 +1,7 @@
 import { Problem } from "@/lib/actions";
 import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { Moved, placeIn, runOp } from "@/lib/live";
+import { Away, Moved, placeIn, runOp } from "@/lib/live";
 import { readOp } from "@/lib/live-rules";
 import { RealtimeError } from "@/lib/realtime";
 
@@ -30,6 +30,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   } catch (err) {
     if (err instanceof RealtimeError) return say({ error: err.message, gone: err.gone }, 502);
     if (err instanceof Moved) return say({ error: err.message, moved: true }, 409);
+    if (err instanceof Away) return say({ error: err.message, away: true }, 409);
     if (err instanceof Problem) return say({ error: err.message }, 409);
     console.error("[class]", o.op, err);
     return say({ error: "Something went wrong. Try again." }, 500);

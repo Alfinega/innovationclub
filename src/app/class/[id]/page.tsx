@@ -15,7 +15,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   if (!session || !place || !session.online) notFound();
   return (
     <div className="min-h-screen bg-bg text-ink">
-      <main id="main" className="mx-auto max-w-7xl px-4 py-5 sm:px-6"><Room id={session.id} host={place === "host"} title={session.title} when={`${showTime(session.startsAt)}, ${session.minutes} minutes`} /></main>
+      <main id="main" className="mx-auto max-w-7xl px-4 py-5 sm:px-6"><Room id={session.id} host={place === "host"} title={session.title} agenda={session.agenda} meeting={session.staffOnly} when={`${showTime(session.startsAt)}, ${session.minutes} minutes`} /></main>
     </div>
   );
 }

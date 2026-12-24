@@ -7,7 +7,8 @@ export type Post = <T = Record<string, unknown>>(body: Record<string, unknown>) 
 type Sdp = { type: "offer" | "answer"; sdp: string };
 export type Remote = { trackName: string; kind: Kind; mid: string; track: MediaStreamTrack; lastFlow: number };
 export type Wanted = { sessionId: string; trackName: string; kind: Kind; rid: "h" | "q" | null };
-export type LinkHealth = Health & { usedMB: number; rttMs: number | null; lossPct: number };
+/** voice and mic are sound levels from 0 to 1. sending holds what is really going out, not only switched on. */
+export type LinkHealth = Omit<Health, "soundOnly"> & { sentMB: number; gotMB: number; voice: number; mic: number; sending: Set<Kind> };
 
 export class LiveLink {
   private pc: RTCPeerConnection;
@@ -17,6 +18,7 @@ export class LiveLink {
   private pending = new Set<string>();
   private seen = new Map<string, number>();
   private packets = { lost: 0, got: 0 };
+  private data = { in: 0, out: 0 };
   private timer: ReturnType<typeof setTimeout> | null = null;
   private dead = false;
   private closed = false;
@@ -154,30 +156,37 @@ export class LiveLink {
     return mids.length ? this.run(() => this.post({ op: "layer", mids, rid })) : Promise.resolve();
   }
 
-  /** What is arriving. Call every few seconds: it compares with the call before. */
+  /** What is arriving and going out. Call every few seconds: it compares with the call before. */
   async health(): Promise<LinkHealth> {
-    const h: LinkHealth = { hears: false, sees: false, weak: false, usedMB: 0, rttMs: null, lossPct: 0 };
-    let lost = 0, got = 0, bytes = 0, path = 0;
+    const h: LinkHealth = { hears: false, sees: false, screen: false, weak: false, delay: null, lost: 0, used: 0, sentMB: 0, gotMB: 0, voice: 0, mic: 0, sending: new Set() };
+    let lost = 0, got = 0, tracksIn = 0, tracksOut = 0, pathIn = 0, pathOut = 0;
+    const more = (key: string, bytes: number) => { const grew = bytes > (this.seen.get(key) ?? 0); this.seen.set(key, bytes); return grew; };
     (await this.pc.getStats()).forEach((r) => {
       if (r.type === "inbound-rtp") {
-        bytes += r.bytesReceived ?? 0; lost += r.packetsLost ?? 0; got += r.packetsReceived ?? 0;
+        tracksIn += r.bytesReceived ?? 0; lost += r.packetsLost ?? 0; got += r.packetsReceived ?? 0;
         const line = [...this.remote.values()].find((x) => x.mid === r.mid);
-        const more = (r.bytesReceived ?? 0) - (this.seen.get(r.id) ?? 0);
-        this.seen.set(r.id, r.bytesReceived ?? 0);
-        if (!line || more <= 0) return;
+        if (!more(r.id, r.bytesReceived ?? 0) || !line) return;
         line.lastFlow = performance.now();
-        if (line.kind === "audio") h.hears = true; else h.sees = true;
-      } else if (r.type === "outbound-rtp") bytes += r.bytesSent ?? 0;
+        if (line.kind === "audio") { h.hears = true; h.voice = Math.max(h.voice, r.audioLevel ?? 0); }
+        else if (line.kind === "screen") h.screen = true;
+        else h.sees = true;
+      } else if (r.type === "outbound-rtp") {
+        tracksOut += r.bytesSent ?? 0;
+        const kind = [...this.local].find(([, line]) => line.mid === r.mid)?.[0];
+        if (more(r.id, r.bytesSent ?? 0) && kind) h.sending.add(kind);
+      } else if (r.type === "media-source" && r.kind === "audio") h.mic = Math.max(h.mic, r.audioLevel ?? 0);
       else if (r.type === "candidate-pair" && r.nominated) {
-        path += (r.bytesSent ?? 0) + (r.bytesReceived ?? 0);
-        if (r.currentRoundTripTime != null) h.rttMs = Math.round(r.currentRoundTripTime * 1000);
+        pathOut += r.bytesSent ?? 0; pathIn += r.bytesReceived ?? 0;
+        if (r.currentRoundTripTime != null) h.delay = Math.round(r.currentRoundTripTime * 1000);
       }
     });
     const dLost = Math.max(0, lost - this.packets.lost), dGot = Math.max(0, got - this.packets.got);
     this.packets = { lost, got };
-    h.lossPct = dLost + dGot ? (100 * dLost) / (dLost + dGot) : 0;
-    h.weak = (h.rttMs ?? 0) > 600 || h.lossPct > 8;
-    h.usedMB = Math.max(bytes, path) / 1e6;
+    h.lost = dLost + dGot ? (100 * dLost) / (dLost + dGot) : 0;
+    h.weak = (h.delay ?? 0) > 600 || h.lost > 8;
+    // Browsers count either the path or each track, so the larger is used. It never goes down when a track is closed.
+    this.data = { in: Math.max(this.data.in, tracksIn, pathIn), out: Math.max(this.data.out, tracksOut, pathOut) };
+    h.gotMB = this.data.in / 1e6; h.sentMB = this.data.out / 1e6; h.used = h.gotMB + h.sentMB;
     return h;
   }
 

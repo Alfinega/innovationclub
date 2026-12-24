@@ -3,6 +3,7 @@ import { requireUser, type Me } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { showTime, ugx } from "@/lib/format";
 import LiveNow from "@/components/LiveNow";
+import { visibleTo } from "@/lib/live";
 import { isLive } from "@/lib/live-rules";
 import { feeBalance, percent } from "@/lib/rules";
 import { lessonProgress, rhythm, studentRanking } from "@/lib/scores";
@@ -16,10 +17,10 @@ export default async function HomePage() {
 }
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400_000);
-const sessionEndsAfterNow = (schoolId: string) => ({ schoolId, cancelledAt: null, endedAt: null, startsAt: { gt: new Date(Date.now() - 2 * 3600_000) } });
-/** The class that is live in this school now, if there is one. */
-async function liveNow(schoolId: string) {
-  const open = await db.clubSession.findMany({ where: { schoolId, startedAt: { gt: daysAgo(1) }, endedAt: null, cancelledAt: null }, orderBy: { startedAt: "desc" } });
+const sessionEndsAfterNow = (me: Me) => ({ ...visibleTo(me), schoolId: me.schoolId!, cancelledAt: null, endedAt: null, startsAt: { gt: new Date(Date.now() - 2 * 3600_000) } });
+/** The class that is live now for this person, if there is one. */
+async function liveNow(me: Me) {
+  const open = await db.clubSession.findMany({ where: { ...visibleTo(me), schoolId: me.schoolId!, startedAt: { gt: daysAgo(1) }, endedAt: null, cancelledAt: null }, orderBy: { startedAt: "desc" } });
   return open.find((s) => isLive(s));
 }
 
@@ -29,14 +30,14 @@ async function StudentHome({ me }: { me: Me }) {
   const [lessons, ranking, next, due, fees, mineByDay, live] = await Promise.all([
     lessonProgress(me.id),
     studentRanking({ schoolId }),
-    db.clubSession.findFirst({ where: sessionEndsAfterNow(schoolId), orderBy: { startsAt: "asc" } }),
+    db.clubSession.findFirst({ where: sessionEndsAfterNow(me), orderBy: { startsAt: "asc" } }),
     db.assignment.findMany({
       where: { schoolId, opensAt: { lte: now }, dueAt: { gt: now }, submissions: { none: { studentId: me.student?.id ?? "" } } },
       orderBy: { dueAt: "asc" }, take: 5,
     }),
     me.student ? db.fee.findMany({ where: { studentId: me.student.id }, include: { payments: true }, orderBy: { dueOn: "asc" } }) : [],
     rhythm(me.id),
-    liveNow(schoolId),
+    liveNow(me),
   ]);
   const mine = ranking.find((r) => r.id === me.id);
   const done = lessons.filter((l) => l.done).length;
@@ -104,9 +105,9 @@ async function StaffHome({ me }: { me: Me }) {
     db.user.count({ where: { schoolId, role: "STUDENT", OR: [{ attempts: { some: { createdAt: { gt: weekAgo } } } }, { progress: { some: { completedAt: { gt: weekAgo } } } }] } }),
     db.submission.count({ where: { mark: null, assignment: { schoolId } } }),
     db.supportRequest.count({ where: { schoolId, status: "OPEN" } }),
-    db.clubSession.findFirst({ where: sessionEndsAfterNow(schoolId), orderBy: { startsAt: "asc" } }),
+    db.clubSession.findFirst({ where: sessionEndsAfterNow(me), orderBy: { startsAt: "asc" } }),
     studentRanking({ schoolId }),
-    liveNow(schoolId),
+    liveNow(me),
   ]);
   const todo: [number, string, string][] = [
     [pending, pending === 1 ? "new registration to check" : "new registrations to check", "/dashboard/students?show=PENDING"],

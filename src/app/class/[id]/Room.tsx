@@ -1,39 +1,45 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Hand, Maximize, Mic, MicOff, MonitorUp, Video, VideoOff } from "lucide-react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { Hand, Mic, MicOff, MonitorUp, Video, VideoOff } from "lucide-react";
+import { replay, type Step } from "@/lib/board";
 import type { Health, Kind } from "@/lib/live-rules";
+import Board from "./Board";
+import { Chat, People, Rooms, Waiting } from "./Panels";
+import Signal, { Meter } from "./Signal";
+import Stage, { CornerCamera, Picture, Sound, type View } from "./Stage";
+import { clock, danger, plain, Refused, strong, words, type Message, type Mode, type RoomState, type Tell } from "./look";
 import { LiveLink, type LinkHealth, type Post } from "./rtc";
 
-type Person = { id: string; name: string; host: boolean; handUpAt: string | null; canSpeak: boolean; sessionId: string | null; tracks: { name: string; kind: Kind }[]; health: Health | null };
-type Message = { id: number; mine: boolean; name: string; body: string; at: string; hidden: boolean };
-type RoomState = {
-  status: string; chatOn: boolean; closesAt: string; closing: boolean; me: { id: string; canSpeak: boolean; handUp: boolean };
-  people: Person[]; removed: { id: string; name: string }[]; messages: Message[]; hidden: number[];
-};
-type Mode = "audio" | "low" | "normal";
-type Look = { status: string; removed: boolean; problem: string | null };
+type Look = { status: string; removed: boolean; problem: string | null; minutesIn: number | null };
+/** Joined, but not let in yet. */
+type Held = { status: "live"; waiting: true };
 
 const MODES: [Mode, string, string][] = [["audio", "Sound only", "about 15 MB an hour"], ["low", "Small picture", "about 80 MB an hour"], ["normal", "Clear picture", "about 250 MB an hour"]];
-const STAFF_BEAT = 3000, STUDENT_BEAT = 5000;
+// The board needs quicker check-ins than a camera, which arrives by itself.
+const QUICK_BEAT = 3000, STUDENT_BEAT = 5000;
 const SOUND = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 const PICTURE = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 20, max: 24 } };
 
-class Refused extends Error {
-  constructor(message: string, readonly gone: boolean, readonly moved: boolean) { super(message); }
-}
-const words = (err: unknown, other: string) => (err instanceof Refused ? err.message : other);
-
-const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 font-medium disabled:opacity-50";
-const plain = `${button} border-edge bg-surface text-ink hover:bg-surface-2`;
-const strong = `${button} border-brand bg-brand text-white hover:bg-brand-dim`;
-const danger = `${button} border-bad/50 text-bad hover:bg-bad/10`;
-
-export default function Room({ id, host, title, when }: { id: string; host: boolean; title: string; when: string }) {
+export default function Room({ id, host, title, when, agenda, meeting }: { id: string; host: boolean; title: string; when: string; agenda: string | null; meeting: boolean }) {
   const [look, setLook] = useState<Look | null>(null);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [inside, setInside] = useState(false);
+  const [held, setHeld] = useState(false);
+  // Set when this page must join again: it was let in from the waiting room, or it comes back after a sleep.
+  const [again, setAgain] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [view, setView] = useState<View>("video");
+  const viewPicked = useRef(false);
+  // The board: the steps saved for everyone, and this person's own that are still on their way.
+  const [steps, setSteps] = useState<{ id: number; step: Step }[]>([]);
+  const [ahead, setAhead] = useState<Step[]>([]);
+  const drawn = useRef(0);
+  const drawing = useRef(0);
+  const drawChain = useRef<Promise<unknown>>(Promise.resolve());
+  const entering = useRef(false);
+  const thing = meeting ? "meeting" : "class";
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [mode, setMode] = useState<Mode>("low");
@@ -62,7 +68,7 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
   const post: Post = useCallback(async (body) => {
     const res = await fetch(`/api/class/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ visit: visit.current, ...body }), cache: "no-store" });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Refused(json.error ?? "Something went wrong. Try again.", Boolean(json.gone), Boolean(json.moved));
+    if (!res.ok) throw new Refused(json.error ?? "Something went wrong. Try again.", Boolean(json.gone), Boolean(json.moved), Boolean(json.away));
     return json;
   }, [id]);
 
@@ -87,18 +93,27 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
     setOn({ audio: false, video: false, screen: false });
     setHealth(null);
     setInside(false);
+    setHeld(false);
     setRoom(null);
   }, [keep]);
 
-  const take = useCallback((r: RoomState | { removed: true } | { status: string }) => {
-    if ("removed" in r && r.removed === true) { shut(); setNote("The class's staff have removed you from this class."); setLook({ status: "live", removed: true, problem: null }); return; }
-    if (!("people" in r)) { shut(); setNote(""); setLook({ status: (r as { status: string }).status, removed: false, problem: null }); return; }
+  const take = useCallback((r: RoomState | Held | { removed: true } | { status: string }) => {
+    if ("removed" in r && r.removed === true) { shut(); setNote("The class's staff have removed you from this class."); setLook({ status: "live", removed: true, problem: null, minutesIn: null }); return; }
+    if ("waiting" in r && r.waiting === true) return setHeld(true);
+    if (!("people" in r)) { shut(); setNote(""); setLook({ status: (r as { status: string }).status, removed: false, problem: null, minutesIn: null }); return; }
     setRoom(r);
     if (r.messages.length) after.current = Math.max(after.current, ...r.messages.map((m) => m.id));
     setMessages((old) => {
       const known = new Set(old.map((m) => m.id));
       return [...old, ...r.messages.filter((m) => !known.has(m.id))].flatMap((m) => (r.hidden.includes(m.id) ? (host ? [{ ...m, hidden: true }] : []) : [m])).slice(-300);
     });
+    // While own steps are on their way the saved ones wait, so that every screen has them in the same order.
+    if (r.board.length && !drawing.current) {
+      drawn.current = Math.max(drawn.current, r.board[r.board.length - 1].id);
+      setSteps((old) => { const known = new Set(old.map((x) => x.id)); return [...old, ...r.board.filter((x) => !known.has(x.id))].sort((a, b) => a.id - b.id); });
+      // Students are taken to the board when something is put on it, until they choose for themselves.
+      if (!host && !viewPicked.current && r.board.some((x) => x.step.do !== "clear")) setView("board");
+    }
   }, [host, shut]);
 
   // Before the class: ask now and then whether it has started.
@@ -112,19 +127,47 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
   }, [inside, post]);
 
   const beat = useCallback(async () => {
+    if (entering.current) return;
+    const mine = visit.current;
     try {
-      take(await post<RoomState>({ op: "beat", after: after.current, health: lastHealth.current }));
+      const r = await post<RoomState | Held>({ op: "beat", after: after.current, drawn: drawn.current, health: lastHealth.current });
+      if (entering.current || visit.current !== mine) return; // joined afresh meanwhile
+      if (held && "people" in r) return setAgain(true);
+      take(r);
       setNote((n) => (n.startsWith("The connection is weak") ? "" : n));
     } catch (err) {
+      if (entering.current || visit.current !== mine) return;
       if (err instanceof Refused && err.moved) { shut(); setNote(err.message); }
+      else if (err instanceof Refused && err.away) setAgain(true);
       else setNote(words(err, "The connection is weak. Still trying."));
     }
-  }, [post, shut, take]);
+  }, [held, post, shut, take]);
+  const quick = host || held || view === "board";
   useEffect(() => {
     if (!inside) return;
-    const timer = setInterval(beat, host ? STAFF_BEAT : STUDENT_BEAT);
+    const timer = setInterval(beat, quick ? QUICK_BEAT : STUDENT_BEAT);
     return () => clearInterval(timer);
-  }, [beat, host, inside]);
+  }, [beat, inside, quick]);
+
+  // The device says when it loses and finds its network, which is sooner than any check here would notice.
+  useEffect(() => {
+    const gone = () => setOffline(true);
+    const back = () => { setOffline(false); if (inside) void beat(); };
+    window.addEventListener("offline", gone);
+    window.addEventListener("online", back);
+    return () => { window.removeEventListener("offline", gone); window.removeEventListener("online", back); };
+  }, [beat, inside]);
+
+  /** Puts a step on this board at once and sends it, one at a time, so an undo never overtakes the line it takes back. */
+  const draw = useCallback((step: Step) => {
+    drawing.current++;
+    setAhead((a) => [...a, step]);
+    drawChain.current = drawChain.current.then(() => post<{ id: number }>({ op: "draw", step })).then(
+      ({ id: saved }) => setSteps((old) => [...old, { id: saved, step }]),
+      (err) => setNote(words(err, "That didn't reach the board. Draw it again.")),
+    ).then(() => { setAhead((a) => a.slice(1)); drawing.current--; });
+  }, [post]);
+  const board = useMemo(() => replay([...steps.map((x) => x.step), ...ahead]), [steps, ahead]);
 
   // Leaving the page leaves the class, and the screen stays awake while someone is in it.
   useEffect(() => {
@@ -172,14 +215,14 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
       const h = await link.health().catch(() => null);
       if (!h || linkRef.current !== link) return;
       if (h.hears || h.sees) tries.current = 0;
-      lastHealth.current = { hears: h.hears, sees: h.sees, weak: h.weak };
+      lastHealth.current = { hears: h.hears, sees: h.sees, screen: h.screen, weak: h.weak, delay: h.delay, lost: h.lost, used: h.used, soundOnly: !host && mode === "audio" };
       setHealth(h);
       const still = link.stalled();
       if (still.length) await link.drops(still).catch(() => undefined);
     };
     const timer = setInterval(measure, 3000);
     return () => clearInterval(timer);
-  }, [link]);
+  }, [host, link, mode]);
 
   /* This person's own microphone, camera and screen */
 
@@ -228,38 +271,46 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
   useEffect(() => {
     if (host || !room || mayTalk || !own.current.audio) return;
     void off("audio");
-    setNote("Your microphone has been turned off by the class's staff.");
+    setNote("Your microphone is off again. Raise your hand to speak.");
   }, [host, mayTalk, off, room]);
 
   /* Going in and out */
 
   const enter = async (start: boolean) => {
-    setBusy(true); setNote("");
+    setBusy(true); setNote(""); entering.current = true;
     try {
       if (start) await post({ op: "start" });
       const r = await post<RoomState & { visit: string; iceServers: RTCIceServer[] }>({ op: "join" });
       if ("removed" in r && (r.removed as unknown) === true) return take(r);
-      visit.current = r.visit; servers.current = r.iceServers; after.current = 0; tries.current = 0;
-      setMessages([]);
+      visit.current = r.visit; servers.current = r.iceServers; after.current = 0; drawn.current = 0; tries.current = 0; viewPicked.current = false;
+      setMessages([]); setSteps([]); setView("video");
       take(r);
       setInside(true);
+      if (!("people" in r)) return; // in the waiting room
       if (typeof RTCPeerConnection === "undefined") return setNote("This browser can't show live video. Chat and raising your hand still work.");
       const l: LiveLink = new LiveLink(post, r.iceServers, () => redraw((n) => n + 1), () => setLost(l));
       keep(l);
-      if (host) { await mic(); await camera(); }
+      // Whoever joins a meeting others are in comes in quietly, like anywhere else.
+      if (host && (start || !meeting)) { await mic(); await camera(); }
     } catch (err) {
       setNote(words(err, "That didn't work. Check your connection and try again."));
-    } finally { setBusy(false); }
+    } finally { entering.current = false; setAgain(false); setBusy(false); }
   };
-  const leave = () => { void post({ op: "leave" }).catch(() => undefined); shut(); setNote("You've left the class."); };
+  const rejoin = useEffectEvent(() => { shut(); void enter(false); });
+  useEffect(() => {
+    if (!again) return;
+    const timer = setTimeout(rejoin);
+    return () => clearTimeout(timer);
+  }, [again]);
+  const leave = () => { void post({ op: "leave" }).catch(() => undefined); shut(); setNote(`You've left the ${thing}.`); };
   const end = async () => {
-    if (!window.confirm("End the class for everyone?")) return;
+    if (!window.confirm(`End the ${thing} for everyone?`)) return;
     setBusy(true);
-    try { await post({ op: "end" }); shut(); setLook({ status: "ended", removed: false, problem: null }); setNote(""); }
+    try { await post({ op: "end" }); shut(); setLook({ status: "ended", removed: false, problem: null, minutesIn: null }); setNote(""); }
     catch (err) { setNote(words(err, "The class didn't end. Try again.")); }
     finally { setBusy(false); }
   };
-  const tell = (body: Record<string, unknown>) => post(body).then(beat, (err) => setNote(words(err, "That didn't work. Try again.")));
+  const tell: Tell = (body) => post(body).then(beat, (err) => setNote(words(err, "That didn't work. Try again.")));
 
   /* What to receive */
 
@@ -308,7 +359,21 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
       {!inside && <a href="/dashboard/sessions" className={plain}>Back to sessions</a>}
     </header>
   );
-  const message = <p role="status" className="min-h-6 text-gold">{note}</p>;
+  const message = <p role="status" className="min-h-6 text-gold">{offline ? "You're offline. You come back in by yourself once your connection returns." : note}</p>;
+
+  if (inside && held) {
+    return (
+      <>
+        {head}
+        <section className="max-w-2xl space-y-4 rounded-xl border border-line bg-surface p-5">
+          <p className="font-medium">You&apos;re in the waiting room.</p>
+          <p className="text-sm text-ink-muted">Your teacher lets you in from here. Keep this page open, and you go in by yourself.</p>
+          <button type="button" onClick={leave} className={plain}>Leave</button>
+        </section>
+        {message}
+      </>
+    );
+  }
 
   if (!inside || !room) {
     const live = look?.status === "live";
@@ -319,20 +384,22 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
           {!look ? <p>Checking the class…</p>
             : look.removed ? <p>You can&apos;t go back into this class. Ask your patron if you think this is a mistake.</p>
             : live ? <>
-                <p className="font-medium">The class is live now.</p>
+                <p className="font-medium">The {thing} is live now.</p>
                 {!host && <p className="text-sm text-ink-muted">You join with your microphone and camera off. To speak, raise your hand and wait to be allowed.</p>}
                 {!host && dataChoice}
-                <button type="button" disabled={busy} onClick={() => enter(false)} className={strong}>{busy ? "Joining…" : "Join the class"}</button>
+                <button type="button" disabled={busy} onClick={() => enter(false)} className={strong}>{busy ? "Joining…" : `Join the ${thing}`}</button>
               </>
             : look.status === "cancelled" ? <p>This session was cancelled.</p>
             : <>
-                <p className="font-medium">{look.status === "ended" ? "This class has ended." : "This class hasn't started yet."}</p>
+                <p className="font-medium">{look.status === "ended" ? `This ${thing} has ended.` : `This ${thing} hasn't started yet.`}</p>
+                {look.status === "ended" && look.minutesIn !== null && <p className="text-ink-muted">You were in it for {look.minutesIn === 1 ? "1 minute" : `${look.minutesIn} minutes`}.</p>}
                 {host ? (look.problem ? <p className="text-sm text-ink-muted">{look.problem}</p> : <>
-                    <p className="text-sm text-ink-muted">Your students get a notice when you start. Your camera and microphone turn on, and you can turn either off.</p>
-                    <button type="button" disabled={busy} onClick={() => enter(true)} className={strong}>{busy ? "Starting…" : look.status === "ended" ? "Open it again" : "Start the class"}</button>
+                    <p className="text-sm text-ink-muted">{meeting ? "Your school's staff get" : "Everyone it's for gets"} a notice when you start. Your camera and microphone turn on, and you can turn either off.</p>
+                    <button type="button" disabled={busy} onClick={() => enter(true)} className={strong}>{busy ? "Starting…" : look.status === "ended" ? "Open it again" : `Start the ${thing}`}</button>
                   </>)
                   : look.status === "planned" && <p className="text-sm text-ink-muted">Keep this page open. A Join button shows here when it starts.</p>}
               </>}
+          {agenda && look?.status !== "ended" && <div className="border-t border-line pt-4"><h2 className="font-medium">What to prepare</h2><p className="whitespace-pre-line text-ink-muted">{agenda}</p></div>}
           <p className="text-sm text-ink-faint">Picture and sound are not recorded. Chat messages are kept, and your school&apos;s patron can read them.</p>
         </section>
         {message}
@@ -345,12 +412,15 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
   const remote = link ? [...link.remote.values()] : [];
   const from = (name: string) => room.people.find((p) => p.tracks.some((t) => t.name === name))?.name ?? "";
   const screens = remote.filter((r) => r.kind === "screen"), cameras = remote.filter((r) => r.kind === "video");
-  const main = screens[0] ?? (on.screen && mine.screen ? { track: mine.screen, trackName: "own-screen" } : cameras[0] ?? (on.video && mine.video ? { track: mine.video, trackName: "own-video" } : null));
-  const small = [...screens, ...cameras].filter((r) => r !== main).map((r) => ({ key: r.trackName, track: r.track, name: from(r.trackName), mirror: false }));
-  if (on.video && mine.video && main?.track !== mine.video) small.push({ key: "own", track: mine.video, name: "You", mirror: true });
-  const teacher = room.people.find((p) => p.host);
-  const hands = room.people.filter((p) => p.handUpAt).sort((a, b) => a.handUpAt!.localeCompare(b.handUpAt!));
-  const students = room.people.filter((p) => !p.host);
+  const ownCamera = on.video && mine.video ? { track: mine.video, trackName: "own-video" } : null;
+  const main = screens[0] ?? (on.screen && mine.screen ? { track: mine.screen, trackName: "own-screen" } : cameras[0] ?? ownCamera);
+  const corner = view === "board" ? (host ? ownCamera ?? cameras[0] : cameras[0]) : null;
+  const shown = view === "board" ? corner : main;
+  const tiles = [...screens, ...cameras].filter((r) => r !== shown).map((r) => ({ key: r.trackName, track: r.track, name: from(r.trackName), mirror: false }));
+  if (ownCamera && shown?.track !== ownCamera.track) tiles.push({ key: "own", track: ownCamera.track, name: "You", mirror: true });
+  const teacher = room.people.find((p) => p.host && p.sessionId) ?? room.people.find((p) => p.host);
+  const where = room.me.room ? `Room ${room.me.room}` : null;
+  const mates = room.people.filter((p) => p.id !== room.me.id && p.room === room.me.room).map((p) => p.name);
 
   return (
     <>
@@ -358,137 +428,48 @@ export default function Room({ id, host, title, when }: { id: string; host: bool
       {remote.filter((r) => r.kind === "audio").map((r) => <Sound key={r.trackName} track={r.track} />)}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-3">
-          <Stage track={main?.track ?? null} whole={Boolean(screens[0] || on.screen)} mirror={main?.trackName === "own-video"}>
-            {mode === "audio" && !host ? "Sound only, to save data. Choose a picture below to see the class."
-              : teacher ? `${teacher.id === room.me.id ? "Your camera is" : `${teacher.name}'s camera is`} off.` : "Waiting for your teacher to come back."}
+          {where && <p className="rounded-xl bg-brand/10 px-4 py-3">{host ? `You're visiting ${where}.` : `You're in ${where} ${mates.length ? `with ${mates.join(", ")}` : "on your own for now"}. Everyone in here may speak.`}</p>}
+          <Stage view={view} tools={host} onView={(v) => { viewPicked.current = true; setView(v); }}>
+            {view === "board" ? (
+              <Board items={board.items} canDraw={host} canUndo={board.canUndo} canRedo={board.canRedo} onStep={draw}>
+                {corner && <CornerCamera track={corner.track} mirror={corner === ownCamera} />}
+              </Board>
+            ) : (
+              <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+                {main ? <Picture track={main.track} mirror={main.trackName === "own-video"} className={`h-full w-full ${screens[0] || on.screen ? "object-contain" : "object-cover"}`} />
+                  : <p className="flex h-full items-center justify-center p-6 text-center text-white">
+                    {where && !host ? `Talk with your group in ${where}. Your teacher may drop in.`
+                      : mode === "audio" && !host ? "Sound only, to save data. Choose a picture below to see the class."
+                      : teacher ? `${teacher.id === room.me.id ? "Your camera is" : `${teacher.name}'s camera is`} off.` : "Waiting for your teacher to come back."}
+                  </p>}
+              </div>
+            )}
           </Stage>
-          {small.length > 0 && <ul className="flex flex-wrap gap-2">{small.map((s) => <li key={s.key} className="w-36"><Picture track={s.track} mirror={s.mirror} className="aspect-video w-full rounded-lg bg-black object-cover" /><p className="truncate text-sm text-ink-faint">{s.name}</p></li>)}</ul>}
+          {tiles.length > 0 && <ul className="flex flex-wrap gap-2">{tiles.map((s) => <li key={s.key} className="w-36"><Picture track={s.track} mirror={s.mirror} className="aspect-video w-full rounded-lg bg-black object-cover" /><p className="truncate text-sm text-ink-faint">{s.name}</p></li>)}</ul>}
           <div className="flex flex-wrap gap-2">
             {mayTalk && <button type="button" onClick={mic} aria-pressed={on.audio} className={on.audio ? strong : plain}>{on.audio ? <Mic aria-hidden size={18} /> : <MicOff aria-hidden size={18} />}{on.audio ? "Mute" : "Unmute"}</button>}
             {host && <button type="button" onClick={camera} aria-pressed={on.video} className={on.video ? strong : plain}>{on.video ? <Video aria-hidden size={18} /> : <VideoOff aria-hidden size={18} />}{on.video ? "Turn camera off" : "Turn camera on"}</button>}
             {host && canShare && <button type="button" onClick={share} aria-pressed={on.screen} className={on.screen ? strong : plain}><MonitorUp aria-hidden size={18} />{on.screen ? "Stop sharing" : "Share screen"}</button>}
-            {!host && !mayTalk && <button type="button" onClick={() => tell({ op: "hand", up: !room.me.handUp })} aria-pressed={room.me.handUp} className={room.me.handUp ? strong : plain}><Hand aria-hidden size={18} />{room.me.handUp ? "Lower hand" : "Raise hand"}</button>}
+            {(!host || meeting) && <button type="button" onClick={() => tell({ op: "hand", up: !room.me.handUp })} aria-pressed={room.me.handUp} className={room.me.handUp ? strong : plain}><Hand aria-hidden size={18} />{room.me.handUp ? "Lower hand" : "Raise hand"}</button>}
             <button type="button" onClick={leave} className={`${plain} ml-auto`}>Leave</button>
-            {host && <button type="button" disabled={busy} onClick={end} className={danger}>End class</button>}
+            {host && <button type="button" disabled={busy} onClick={end} className={danger}>End {thing}</button>}
           </div>
+          {on.audio && <Meter label="Your microphone" level={health?.mic ?? 0} />}
+          {!host && !on.audio && remote.some((r) => r.kind === "audio") && <Meter label="Sound coming in" level={health?.voice ?? 0} />}
           {!host && mayTalk && !on.audio && <p className="text-sm text-good">You may speak now. Press Unmute.</p>}
-          {host && room.closing && <p className="text-sm text-gold">This class closes by itself at {clock(room.closesAt)}.</p>}
+          {host && room.closing && <p className="text-sm text-gold">This {thing} closes by itself at {clock(room.closesAt)}.</p>}
           {message}
           {!host && dataChoice}
-          <p className="text-sm text-ink-faint">
-            {link?.state === "connected" ? (health?.weak ? "Weak connection" : "Good connection") : on.audio || on.video || remote.length || link?.state === "connecting" ? "Connecting the video…" : "Connected"}
-            {health && health.usedMB >= 0.1 ? `. ${health.usedMB < 10 ? health.usedMB.toFixed(1) : Math.round(health.usedMB)} MB used so far` : ""}. Picture and sound are not recorded.
-          </p>
+          <Signal h={health} host={host} on={on} mode={mode} people={room.people} board={board.items.length > 0} connecting={link?.state !== "connected" && (on.audio || on.video || remote.length > 0 || link?.state === "connecting")} />
         </div>
 
         <div className="space-y-4">
-          <section aria-label="People" className="rounded-xl border border-line bg-surface p-4">
-            <h2 className="mb-3 font-bold">In the class ({room.people.length})</h2>
-            {host && hands.length > 0 && <p className="mb-3 text-gold">{hands.length === 1 ? `${hands[0].name} has a hand up.` : `${hands.length} hands are up. ${hands[0].name} was first.`}</p>}
-            <ul className="max-h-72 space-y-2 overflow-y-auto">
-              {[...room.people].sort((a, b) => Number(b.host) - Number(a.host) || Number(Boolean(b.handUpAt)) - Number(Boolean(a.handUpAt)) || a.name.localeCompare(b.name)).map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="min-w-0">
-                    <span className="break-words">{p.id === room.me.id ? `${p.name} (you)` : p.name}</span>{p.host && <span className="text-ink-faint"> Staff</span>}
-                    {p.handUpAt && <span className="text-gold"> <Hand aria-hidden size={14} className="inline" /> Hand up</span>}
-                    {p.canSpeak && !p.host && <span className="text-good"> May speak</span>}
-                    {host && !p.host && <span className="block text-sm text-ink-faint">{reach(p)}</span>}
-                  </span>
-                  {host && !p.host && (
-                    <span className="flex gap-1">
-                      <button type="button" className={small_} onClick={() => tell({ op: "allow", userId: p.id, on: !p.canSpeak })}>{p.canSpeak ? "Mute" : "Let speak"}<span className="sr-only"> {p.name}</span></button>
-                      {p.handUpAt && <button type="button" className={small_} onClick={() => tell({ op: "lower", userId: p.id })}>Lower<span className="sr-only"> {p.name}&apos;s hand</span></button>}
-                      <button type="button" className={`${small_} text-bad`} onClick={() => { if (window.confirm(`Remove ${p.name} from the class?`)) void tell({ op: "remove", userId: p.id }); }}>Remove<span className="sr-only"> {p.name}</span></button>
-                    </span>
-                  )}
-                </li>
-              ))}
-              {host && !students.length && <li className="text-ink-faint">No students have joined yet.</li>}
-              {room.removed.map((p) => <li key={p.id} className="flex items-center justify-between gap-2 text-ink-faint"><span>{p.name}, removed</span><button type="button" className={small_} onClick={() => tell({ op: "readmit", userId: p.id })}>Let back in<span className="sr-only"> {p.name}</span></button></li>)}
-            </ul>
-          </section>
-          <Chat messages={messages} host={host} open={room.chatOn} post={post} done={beat} tell={tell} />
+          {host && <Waiting people={room.waiting} tell={tell} />}
+          <People room={room} host={host} tell={tell} />
+          <Chat messages={messages} host={host} open={room.chatOn} where={where ?? `the ${thing}`} post={post} done={beat} tell={tell} />
+          {host && <Rooms room={room} tell={tell} />}
         </div>
       </div>
     </>
-  );
-}
-
-const small_ = "min-h-11 rounded-lg border border-edge px-3 text-sm hover:bg-surface-2";
-const clock = (at: string) => new Date(at).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Kampala" });
-const reach = (p: Person) => (!p.health ? "Connecting" : p.health.weak ? "Weak connection" : p.health.sees && p.health.hears ? "Sees and hears the class" : p.health.hears ? "Hears the class" : p.health.sees ? "Sees the class" : "Nothing is reaching them yet");
-
-function Picture({ track, mirror = false, className }: { track: MediaStreamTrack; mirror?: boolean; className: string }) {
-  const el = useRef<HTMLVideoElement>(null);
-  useEffect(() => { if (el.current) el.current.srcObject = new MediaStream([track]); }, [track]);
-  return <video ref={el} autoPlay playsInline muted className={`${className} ${mirror ? "-scale-x-100" : ""}`} />;
-}
-
-function Sound({ track }: { track: MediaStreamTrack }) {
-  const el = useRef<HTMLAudioElement>(null);
-  useEffect(() => { if (el.current) { el.current.srcObject = new MediaStream([track]); void el.current.play().catch(() => undefined); } }, [track]);
-  return <audio ref={el} autoPlay />;
-}
-
-function Stage({ track, whole, mirror, children }: { track: MediaStreamTrack | null; whole: boolean; mirror: boolean; children: React.ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [fill, setFill] = useState(false);
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setFill(false); };
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, []);
-  // iPhones have no full screen for this, so there the picture fills the page instead.
-  const big = () => {
-    if (document.fullscreenElement) return void document.exitFullscreen();
-    if (fill || !box.current?.requestFullscreen) return setFill(!fill);
-    box.current.requestFullscreen().catch(() => setFill(true));
-  };
-  return (
-    <div ref={box} className={fill ? "fixed inset-0 z-50 bg-black" : "relative aspect-video overflow-hidden rounded-xl bg-black"}>
-      {track ? <Picture track={track} mirror={mirror} className={`h-full w-full ${whole || fill ? "object-contain" : "object-cover"}`} /> : <p className="flex h-full items-center justify-center p-6 text-center text-white">{children}</p>}
-      {track && <button type="button" onClick={big} className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-lg bg-black/60 text-white"><Maximize aria-hidden size={18} /><span className="sr-only">Full screen</span></button>}
-    </div>
-  );
-}
-
-function Chat({ messages, host, open, post, done, tell }: { messages: Message[]; host: boolean; open: boolean; post: Post; done(): Promise<void>; tell(body: Record<string, unknown>): Promise<unknown> }) {
-  const [text, setText] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const list = useRef<HTMLUListElement>(null);
-  useEffect(() => { if (list.current) list.current.scrollTop = list.current.scrollHeight; }, [messages.length]);
-  const send = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!text.trim()) return;
-    setBusy(true); setError("");
-    try { await post({ op: "chat", text }); setText(""); await done(); }
-    catch (err) { setError(words(err, "Your message wasn't sent. Try again.")); }
-    finally { setBusy(false); }
-  };
-  return (
-    <section aria-label="Chat" className="rounded-xl border border-line bg-surface p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-bold">Chat</h2>
-        {host && <button type="button" className={small_} onClick={() => tell({ op: "chat-on", on: !open })}>{open ? "Pause for students" : "Open to students"}</button>}
-      </div>
-      <ul ref={list} aria-live="polite" className="mb-3 max-h-64 space-y-2 overflow-y-auto">
-        {messages.map((m) => (
-          <li key={m.id}>
-            <span className={`font-medium ${m.mine ? "text-brand-text" : ""}`}>{m.name}</span> <span className="text-sm text-ink-faint">{clock(m.at)}</span>
-            {host && !m.hidden && <button type="button" className="ml-2 min-h-6 text-sm text-ink-faint underline" onClick={() => tell({ op: "hide", id: m.id })}>Hide</button>}
-            <p className={`whitespace-pre-wrap break-words ${m.hidden ? "text-ink-faint line-through" : ""}`}>{m.body}</p>
-          </li>
-        ))}
-        {!messages.length && <li className="text-ink-faint">No messages yet.</li>}
-      </ul>
-      {open || host ? (
-        <form onSubmit={send} className="flex gap-2">
-          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} aria-label="Message to the class" placeholder="Write to the class" className="field !mt-0 min-w-0 flex-1" />
-          <button disabled={busy} className={strong}>Send</button>
-        </form>
-      ) : <p className="text-sm text-ink-faint">The chat is paused.</p>}
-      <p role="alert" className="mt-2 text-bad empty:hidden">{error}</p>
-    </section>
   );
 }
