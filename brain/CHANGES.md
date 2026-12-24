@@ -26,6 +26,7 @@ Earlier changes are in [[changelog/_index]].
 - **First admin:** one account made with a one-time code, given to the owner only.
 - **To go back:** redeploy commit `b9a2cf9` in Vercel. Its tables are still there.
 - **Checks:** V-2026-12-24-03.
+
 ## C-2026-12-24-04: Python practice, a streak and weekly points
 
 - **Asked for by the owner** on 2026-12-24 at 14:25 Kampala ("Yes, build those"), and at 14:30: students must be able to practise there, with code that runs without errors that are not their own. Built for a preview. Going live needs a separate yes.
@@ -36,3 +37,11 @@ Earlier changes are in [[changelog/_index]].
 - **No database migration.** Starter content only adds challenges that are missing.
 - **Decisions:** D-2026-12-24-16 to 22. **Risks:** R-2026-12-24-09 to 13. **Checks:** V-2026-12-24-04.
 - **Note:** C-2026-12-24-03 is on the branch `brain/live-2026-12-24`, which waits for the owner. Both add to the ends of the same files, so whichever is merged second needs both sets of lines kept.
+
+## C-2026-12-24-05: Python practice goes live
+
+- **Approved by the owner** on 2026-12-24 at 15:39 Kampala, in the words "Put it live". Pull request 3 was merged as `d12de3b`.
+- **Before:** a copy of the live database was made, S-2026-12-24-05. There was one account, the first admin, not yet signed in, and no schools or students.
+- **Effect:** 25 Python challenges were added, 48 in all. No table changed, and the account, lessons and older challenges are the same as before.
+- **To go back:** redeploy `7411a95` in Vercel, and hide the 25 Python challenges, because that version would try to run them as JavaScript.
+- **Checks:** V-2026-12-24-05.

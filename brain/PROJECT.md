@@ -29,3 +29,5 @@ Innovation Club teaches software to secondary school students in Uganda over six
 |---|---|
 | Python practice in the browser, 25 challenges | Built, on a preview only |
 | Streak and points of the last 12 weeks on a student's Home | Built, on a preview only |
+
+Amendment, 2026-12-24: Python practice, the streak and the weekly points are live since 15:41 Kampala.
