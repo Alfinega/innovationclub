@@ -21,3 +21,15 @@ Next.js 16 App Router, React 19, TypeScript, Tailwind 4, Prisma 7 with the `pg` 
 **Practice.** The server sends the inputs. The browser runs the student's function. The server compares the outputs with answers it keeps, and never sends a hidden answer. See R-2026-12-24-02.
 
 **Data.** All tables live in the Postgres schema `club`. The first version's tables stay in `public`, unused by this version.
+
+## Amendment, 2026-12-24, Python practice
+
+| Path | What it holds |
+|---|---|
+| `src/lib/python.ts` | Python's version, its file parts, and the Python code that runs a student's work and explains errors |
+| `src/lib/python-runner.ts` | The worker: download with retries, start, run with a 5 second limit, restart |
+| `scripts/python-files.ts` | Copies and cuts Python from `node_modules` into `public/python/<version>/`, at each build. Not kept in git |
+| `content/python-challenges.ts` | The Python challenges, with their model answers |
+| `src/components/Rhythm.tsx` | The streak and the weekly points chart |
+
+To update Python: change the version in `package.json`, then `PYTHON_BUILD` and `PYTHON_SIZES`. The build stops if they don't match.

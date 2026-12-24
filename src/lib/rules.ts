@@ -14,6 +14,10 @@ export function pointsFor(level: Level, kind: "QUIZ" | "CODE", wrongBefore: numb
   return wrongBefore === 1 ? full / 2 : 0;
 }
 
+/** Code challenges in the Python subject are written in Python, and all others in JavaScript. */
+export const codeLanguage = (track: string) => (track === "PYTHON" ? "Python" : "JavaScript");
+
+/** In a program, args holds one text: the lines that input() reads. */
 export type Case = { args: unknown[]; expected: unknown; hidden?: boolean };
 
 export function sameValue(a: unknown, b: unknown): boolean {
@@ -25,13 +29,30 @@ export function sameValue(a: unknown, b: unknown): boolean {
   return keys.every((k) => Object.hasOwn(b, k) && sameValue((a as never)[k], (b as never)[k]));
 }
 
-export type RunOutput = { value?: unknown; error?: string };
+/** shown is how the student's own language writes the value, when that differs from JSON. */
+export type RunOutput = { value?: unknown; error?: string; shown?: string };
 
-/** Compares what the student's code returned with the answers held on the server. */
-export function judge(cases: Case[], outputs: RunOutput[]) {
+/** Printed answers match when each line does. Spaces at the end of a line and empty lines at the end don't count. */
+const printed = (text: unknown) => String(text ?? "").split("\n").map((l) => l.trimEnd()).join("\n").trimEnd();
+export const sameOutput = (a: unknown, b: unknown) => printed(a) === printed(b);
+const squeezed = (text: unknown) => printed(text).toLowerCase().replace(/\s+/g, "");
+const decimals = (text: string) => text.split(".")[1]?.length ?? 0;
+/** Says what is wrong when a printed answer is almost right in a way that is hard to see. */
+export function closeHint(got: unknown, wanted: unknown) {
+  if (sameOutput(got, wanted)) return null;
+  if (squeezed(got) === squeezed(wanted)) return "Very close. Only capital letters or spaces are different.";
+  const a = printed(got).split(/\s+/), b = printed(wanted).split(/\s+/);
+  const number = /^-?\d+(\.\d+)?$/;
+  const close = a.length === b.length && a.every((x, i) => x === b[i] || (number.test(x) && number.test(b[i]) && decimals(x) !== decimals(b[i]) && Number(Number(x).toFixed(decimals(b[i]))) === Number(b[i])));
+  return close ? "Very close. The numbers are right, but check how many decimal places to print." : null;
+}
+
+/** Compares what the student's code gave with the answers held on the server. In a program, that is what it printed. */
+export function judge(cases: Case[], outputs: RunOutput[], program = false) {
+  const same = program ? sameOutput : sameValue;
   return cases.map((c, i) => {
     const out = outputs[i];
-    const passed = Boolean(out) && !out.error && sameValue(out.value, c.expected);
+    const passed = Boolean(out) && !out.error && same(out.value, c.expected);
     return { passed, hidden: Boolean(c.hidden), expected: c.hidden ? undefined : c.expected };
   });
 }
@@ -87,4 +108,40 @@ export function webAddress(value: string) {
 /** Where to go after signing in: a page of this site only. */
 export function safeNext(value: string | null | undefined) {
   return value && /^\/dashboard(\/[\w\-/]*)?$/.test(value) ? value : "/dashboard";
+}
+
+const DAY_MS = 86400_000;
+/** The day in Kampala, which is always UTC+3, as text such as 2026-12-24. */
+export const kampalaDay = (at: Date) => new Date(at.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+const moveDay = (day: string, by: number) => new Date(Date.parse(day) + by * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * Days in a row with some learning. A streak stays alive all through the next day,
+ * so someone who learned yesterday still has today to carry it on.
+ */
+export function streak(active: Iterable<string>, today: string) {
+  const days = new Set(active);
+  let now = 0;
+  for (let d = days.has(today) ? today : moveDay(today, -1); days.has(d); d = moveDay(d, -1)) now++;
+  let best = 0;
+  for (const start of days) {
+    if (days.has(moveDay(start, -1))) continue;
+    let length = 1;
+    while (days.has(moveDay(start, length))) length++;
+    best = Math.max(best, length);
+  }
+  const lastSeven = Array.from({ length: 7 }, (_, i) => moveDay(today, i - 6)).map((day) => ({ day, done: days.has(day) }));
+  return { now, best, today: days.has(today), lastSeven };
+}
+
+/** Points earned in each of the last weeks, oldest first. A week starts on Monday. */
+export function weeklyPoints(solves: { points: number; solvedAt: Date }[], today: string, weeks: number) {
+  const monday = (day: string) => moveDay(day, -((new Date(day).getUTCDay() + 6) % 7));
+  const rows = Array.from({ length: weeks }, (_, i) => ({ start: moveDay(monday(today), (i - weeks + 1) * 7), points: 0 }));
+  const by = new Map(rows.map((r) => [r.start, r]));
+  for (const s of solves) {
+    const row = by.get(monday(kampalaDay(s.solvedAt)));
+    if (row) row.points += s.points;
+  }
+  return rows;
 }

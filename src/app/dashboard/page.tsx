@@ -3,7 +3,8 @@ import { requireUser, type Me } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { showTime, ugx } from "@/lib/format";
 import { feeBalance, percent } from "@/lib/rules";
-import { lessonProgress, studentRanking } from "@/lib/scores";
+import { lessonProgress, rhythm, studentRanking } from "@/lib/scores";
+import { Streak, WeeklyPoints } from "@/components/Rhythm";
 import { Badge, Bar, Card, Empty, PageHead, Stats, buttonClass, linkClass } from "@/components/ui";
 
 export default async function HomePage() {
@@ -17,7 +18,7 @@ const sessionEndsAfterNow = (schoolId: string) => ({ schoolId, startsAt: { gt: n
 async function StudentHome({ me }: { me: Me }) {
   const schoolId = me.schoolId!;
   const now = new Date();
-  const [lessons, ranking, next, due, fees] = await Promise.all([
+  const [lessons, ranking, next, due, fees, mineByDay] = await Promise.all([
     lessonProgress(me.id),
     studentRanking({ schoolId }),
     db.clubSession.findFirst({ where: sessionEndsAfterNow(schoolId), orderBy: { startsAt: "asc" } }),
@@ -26,6 +27,7 @@ async function StudentHome({ me }: { me: Me }) {
       orderBy: { dueAt: "asc" }, take: 5,
     }),
     me.student ? db.fee.findMany({ where: { studentId: me.student.id }, include: { payments: true }, orderBy: { dueOn: "asc" } }) : [],
+    rhythm(me.id),
   ]);
   const mine = ranking.find((r) => r.id === me.id);
   const done = lessons.filter((l) => l.done).length;
@@ -47,6 +49,8 @@ async function StudentHome({ me }: { me: Me }) {
             </>
           ) : <p className="text-sm text-ink-faint">{lessons.length ? "You've finished every lesson. Try the harder practice challenges." : "Lessons will show here once they're published."}</p>}
         </Card>
+        <Card title="Your streak"><Streak {...mineByDay.streak} /></Card>
+        <Card title="Points each week" className="lg:col-span-2"><WeeklyPoints weeks={mineByDay.weeks} /></Card>
         <Card title="Next session">
           {next ? (
             <>

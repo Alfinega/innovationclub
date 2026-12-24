@@ -6,7 +6,7 @@ import { Prisma } from "@prisma/client";
 import { act, audit, Fields, Problem, type Result } from "@/lib/actions";
 import { db } from "@/lib/db";
 import { TRACKS } from "@/lib/format";
-import { slugify, type Case } from "@/lib/rules";
+import { codeLanguage, slugify, type Case } from "@/lib/rules";
 
 async function freeSlug(title: string, taken: (slug: string) => Promise<unknown>) {
   const base = slugify(title).slice(0, 60) || "item";
@@ -33,7 +33,7 @@ export async function saveLesson(_: Result, data: FormData) {
   });
 }
 
-function readCases(raw: string): Case[] {
+function readCases(raw: string, program: boolean): Case[] {
   let list: unknown;
   try {
     list = JSON.parse(raw);
@@ -42,6 +42,8 @@ function readCases(raw: string): Case[] {
   }
   const good = Array.isArray(list) && list.length > 0 && list.length <= 30 && list.every((c) => c && Array.isArray(c.args) && "expected" in c);
   if (!good) throw new Problem('Each test case needs "args" as a list, and "expected".');
+  if (program && !(list as Case[]).every((c) => c.args.length === 1 && typeof c.args[0] === "string" && typeof c.expected === "string"))
+    throw new Problem('With no function name, "args" holds one text with the input lines, and "expected" is the text the program prints.');
   if ((list as Case[]).every((c) => c.hidden)) throw new Problem("Leave at least one case open, so students can see an example.");
   return list as Case[];
 }
@@ -52,9 +54,10 @@ function readBody(f: Fields) {
     if (options.length < 2) throw new Problem("Give at least two answers, one on each line.");
     return { kind: "QUIZ" as const, options, answer: f.int("answer", "The number of the right answer", 1, options.length) - 1, functionName: null, starterCode: null, cases: Prisma.DbNull };
   }
-  const functionName = f.text("functionName", "The function name", 40);
-  if (!/^[A-Za-z_$][\w$]*$/.test(functionName)) throw new Problem("The function name can only use letters, numbers and _.");
-  return { kind: "CODE" as const, functionName, starterCode: f.opt("starterCode", 5000), cases: readCases(f.text("cases", "Test cases", 20_000)) as unknown as Prisma.InputJsonValue, options: Prisma.DbNull, answer: null };
+  // In Python, no function name means the student writes a whole program.
+  const functionName = codeLanguage(f.text("track", "A subject", 20)) === "Python" ? f.opt("functionName", 40) : f.text("functionName", "The function name", 40);
+  if (functionName && !/^[A-Za-z_$][\w$]*$/.test(functionName)) throw new Problem("The function name can only use letters, numbers and _.");
+  return { kind: "CODE" as const, functionName, starterCode: f.opt("starterCode", 5000), cases: readCases(f.text("cases", "Test cases", 20_000), !functionName) as unknown as Prisma.InputJsonValue, options: Prisma.DbNull, answer: null };
 }
 
 export async function saveChallenge(_: Result, data: FormData) {

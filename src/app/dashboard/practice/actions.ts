@@ -36,7 +36,7 @@ export async function submit(challengeId: string, answer: { choice?: number; cod
   } else {
     const list = challenge.cases as unknown as Case[];
     const outputs = Array.isArray(answer.outputs) ? answer.outputs.slice(0, list.length) : [];
-    cases = judge(list, outputs);
+    cases = judge(list, outputs, !challenge.functionName);
     correct = cases.every((c) => c.passed);
     kept = String(answer.code ?? "").slice(0, 20_000);
   }

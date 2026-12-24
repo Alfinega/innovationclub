@@ -17,3 +17,12 @@ Amendment, 2026-12-24: T-2026-12-24-02 and 03 are done. T-2026-12-24-04 (bring b
 | ID | Task | Who | State |
 |---|---|---|---|
 | T-2026-12-24-08 | Ask for `sslmode=verify-full` in the database address before moving to `pg` 9 | Builder | Later |
+## Amendment, 2026-12-24, Python practice
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-09 | Try the preview, then say whether Python practice goes live | Owner | Open |
+| T-2026-12-24-10 | Try Python on a real low-end phone and on an iPhone | Owner | Open |
+| T-2026-12-24-11 | Quizzes with many questions and one score | Builder | Proposed, not approved |
+| T-2026-12-24-12 | Small data tasks in Python with a table of data supplied | Builder | Proposed, not approved |
+| T-2026-12-24-13 | Stop new previews from copying the live database | Builder, with the owner's yes for the setting | Open |
