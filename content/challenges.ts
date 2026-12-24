@@ -1,9 +1,11 @@
 import type { Difficulty, Track } from "@prisma/client";
 import type { Case } from "../src/lib/rules";
+import { PYTHON_CODE } from "./python-challenges";
 
 // Original practice questions. Each one is checked by tests/content.test.ts.
 type Base = { slug: string; title: string; track: Track; difficulty: Difficulty; prompt: string; explanation: string; lesson?: string };
 export type QuizSeed = Base & { options: string[]; answer: number };
+/** With an empty functionName the answer is a whole Python program: args holds its input and expected what it prints. */
 export type CodeSeed = Base & { functionName: string; starterCode: string; cases: Case[]; /** Used by the tests only, never stored. */ solution: string };
 
 export const QUIZZES: QuizSeed[] = [
@@ -69,7 +71,7 @@ export const QUIZZES: QuizSeed[] = [
     explanation: "It says what should happen, what happens now, gives the code, and asks for the reason, so you learn from the answer." },
 ];
 
-export const CODE: CodeSeed[] = [
+export const JAVASCRIPT_CODE: CodeSeed[] = [
   { slug: "good-morning", title: "Good morning", track: "JAVASCRIPT", difficulty: "EASY", lesson: "variables-and-decisions",
     prompt: "Write `greeting(hour)`. The hour is a whole number from 0 to 23.\n\n- Before 12, return `\"Good morning\"`\n- From 12 to 16, return `\"Good afternoon\"`\n- From 17, return `\"Good evening\"`",
     functionName: "greeting", starterCode: "function greeting(hour) {\n  // return the right greeting\n}\n",
@@ -123,6 +125,8 @@ export const CODE: CodeSeed[] = [
     explanation: "Keep two numbers: the streak now and the best so far. A missed day sets the first back to 0 and leaves the best alone.",
     solution: "function longestStreak(d) { let now = 0, best = 0; for (const x of d) { now = x ? now + 1 : 0; best = Math.max(best, now); } return best; }" },
 ];
+
+export const CODE = [...JAVASCRIPT_CODE, ...PYTHON_CODE];
 
 export const RESOURCES = [
   { title: "MDN: Learn web development", author: "Mozilla", category: "Web", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development", summary: "A careful, complete course in HTML, CSS and JavaScript from the people who document the web." },

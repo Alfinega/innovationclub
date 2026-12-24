@@ -2,13 +2,17 @@ import type { RunOutput } from "./rules";
 
 const LIMIT_MS = 3000;
 
-// The student's code runs in a worker: away from the page, with no network,
-// and it is stopped if it never ends.
-const WORKER = `
+// Takes the network and the stores away, so code a student pastes in can't act as them.
+export const LOCKDOWN = `
 for (const k of ["fetch","XMLHttpRequest","WebSocket","EventSource","importScripts","indexedDB","caches","BroadcastChannel","Worker","WebTransport"]) {
   for (let o = self; o; o = Object.getPrototypeOf(o)) try { delete o[k]; } catch {}
   try { Object.defineProperty(self, k, { value: undefined, configurable: false, writable: false }); } catch {}
-}
+}`;
+
+// The student's code runs in a worker: away from the page, with no network,
+// and it is stopped if it never ends.
+const WORKER = `
+${LOCKDOWN}
 const post = self.postMessage.bind(self);
 self.onmessage = ({ data: { code, name, inputs } }) => {
   const logs = [];

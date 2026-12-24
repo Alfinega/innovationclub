@@ -27,7 +27,7 @@ export default async function EditChallenge({ params }: { params: Promise<{ id: 
         <div className="grid gap-4 sm:grid-cols-3">
           <Pick label="Subject" name="track" options={Object.entries(TRACKS)} defaultValue={c?.track} required />
           <Pick label="Level" name="difficulty" options={[["EASY", "Easy, 10 points"], ["MEDIUM", "Medium, 20 points"], ["HARD", "Hard, 30 points"]]} defaultValue={c?.difficulty} required />
-          <Pick label="Kind" name="kind" options={[["QUIZ", "Quiz, choose an answer"], ["CODE", "Code, write a JavaScript function"]]} defaultValue={c?.kind} required />
+          <Pick label="Kind" name="kind" options={[["QUIZ", "Quiz, choose an answer"], ["CODE", "Code, write a function"]]} defaultValue={c?.kind} required />
         </div>
         <Area label="Question" name="prompt" rows={8} defaultValue={c?.prompt} required />
         <Card title="For a quiz" className="space-y-4">
@@ -35,6 +35,7 @@ export default async function EditChallenge({ params }: { params: Promise<{ id: 
           <Field label="Number of the right answer" name="answer" type="number" min={1} defaultValue={c?.answer != null ? c.answer + 1 : ""} />
         </Card>
         <Card title="For code" className="space-y-4">
+          <p className="text-sm text-ink-faint">{`Students write Python when the subject is Python, and JavaScript for every other subject. For a whole Python program that uses input() and print(), leave the function name empty. Then "args" holds one text with the lines to read, such as ["3\\n4"], and "expected" is what it should print.`}</p>
           <Field label="Function name" name="functionName" defaultValue={c?.functionName ?? ""} />
           <Area label="Starting code" name="starterCode" rows={5} defaultValue={c?.starterCode ?? ""} className="font-mono" />
           <Area label="Test cases" name="cases" rows={8} defaultValue={c?.cases ? JSON.stringify(c.cases, null, 2) : SAMPLE} hint="Hidden cases never show their answer to students." />

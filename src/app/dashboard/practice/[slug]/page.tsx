@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { TRACKS, words } from "@/lib/format";
-import { POINTS, type Case } from "@/lib/rules";
+import { POINTS, codeLanguage, type Case } from "@/lib/rules";
 import Prose from "@/components/prose";
 import { Badge, PageHead, linkClass } from "@/components/ui";
 import Workspace from "./Workspace";
@@ -29,6 +29,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ slug
         <Workspace
           id={c.id}
           options={c.kind === "QUIZ" ? (c.options as string[]) : undefined}
+          python={c.kind === "CODE" && codeLanguage(c.track) === "Python"}
           functionName={c.functionName ?? ""}
           startCode={(c.kind === "CODE" && c.attempts[0]?.answer) || c.starterCode || ""}
           resetCode={c.starterCode ?? ""}

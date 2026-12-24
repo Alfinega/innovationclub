@@ -22,3 +22,10 @@ Innovation Club teaches software to secondary school students in Uganda over six
 | Shop, online payments, national exams | Not built, see D-2026-12-24-07 |
 
 **Fixed point:** `/makss/zayed/soilSkeleton` keeps its address and content, because a prize application points to it.
+
+## Amendment, 2026-12-24, Python practice
+
+| Area | State |
+|---|---|
+| Python practice in the browser, 25 challenges | Built, on a preview only |
+| Streak and points of the last 12 weeks on a student's Home | Built, on a preview only |

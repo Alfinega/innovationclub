@@ -39,3 +39,31 @@ All on a local Postgres 16 with invented people.
 | The live database is unchanged | It has no `club` schema | VERIFIED |
 | Preview pages that read the database open, and a signed-out visitor to a dashboard page is sent to sign in | Fetched `/register` and `/dashboard/fees` | VERIFIED |
 | Signing in on the preview | | NOT VERIFIED there. The same steps pass locally. The owner tries it with a one-time code |
+
+## V-2026-12-24-04: Python practice, streak and weekly points
+
+Run on the builder's computer, against a fresh local database, in Chromium. The connection speeds were made by a proxy.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build | `npm run typecheck`, `npm run lint`, `next build` | VERIFIED |
+| Unit tests | `npm test`, 54 of 54 | VERIFIED |
+| Every model answer is accepted, and its starting code refused, through the real page and the real Submit | 33 code challenges, 25 of them Python | VERIFIED |
+| Python page at 1280 and 390 px: first run, syntax and running errors with line and hint, too many `input()`, endless loop, endless printing, very large output, filling the memory, working again after each, nothing left over between runs, no network from student code, switching challenge during a loop, indenting, Windows line ends, second visit | Browser run, no failures at either width | VERIFIED |
+| Connection cut: message, code kept, works on the next press. Short break: mends itself. Silent connection: gives up after 47 s and says so. Submit with no connection: message, answer kept, sends later | Browser run | VERIFIED |
+| First run at 5 Mbit/s: 13.7 s. At 1 Mbit/s: 59.9 s. 6.4 MB both times. Next visit: under 0.2 s when Python had 4.5 s to start | Browser run | VERIFIED |
+| JavaScript challenges: answer, endless loop, both kinds of error | Browser run | VERIFIED |
+| The 45 checks of version 2, and every page as admin, patron and student at two widths | Browser run | VERIFIED |
+| Streak and chart in light and dark, computer and phone width | Looked at | VERIFIED |
+| Memory filled by student code | Stopped each time, but the message is sometimes the one about 5 seconds | PARTIALLY VERIFIED |
+| A real low-end phone, Safari, Firefox | | NOT VERIFIED |
+| The preview on Vercel | | NOT VERIFIED yet, see the amendment below once added |
+
+### Amendment, 2026-12-24, preview for commit `ca33022`
+
+| Check | How | Result |
+|---|---|---|
+| Preview builds, and its own database gets the 25 new challenges (48 in all) | Vercel status, and a count in the preview database, which holds the 12 invented accounts only | VERIFIED |
+| Python's files are there, compressed and kept for a year | Fetched the start file from the preview. The large parts were not fetched | PARTIALLY VERIFIED |
+| Invented tries added, so the streak shows | 65 rows, in the preview database only | VERIFIED |
+| Running Python on the preview while signed in, and the real download size there | | NOT VERIFIED. The owner tries it first |
