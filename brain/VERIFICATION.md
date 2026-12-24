@@ -30,3 +30,12 @@ All on a local Postgres 16 with invented people.
 | Every page again as admin, patron and student, two widths | Browser run | VERIFIED |
 | Neon makes a separate database for each preview | A branch `preview/rebuild/fresh-start` appeared, and the build changed only that one | VERIFIED |
 | The first commit builds on Vercel | Deployment for commit `049cb6c` is ready | VERIFIED |
+
+### Amendment, 2026-12-24, preview for commit `32c1d81`
+
+| Check | How | Result |
+|---|---|---|
+| Preview builds and has its own demo people | Vercel deployment ready, 12 accounts, 2 schools, 18 lessons and 23 challenges in the preview's own database | VERIFIED |
+| The live database is unchanged | It has no `club` schema | VERIFIED |
+| Preview pages that read the database open, and a signed-out visitor to a dashboard page is sent to sign in | Fetched `/register` and `/dashboard/fees` | VERIFIED |
+| Signing in on the preview | | NOT VERIFIED there. The same steps pass locally. The owner tries it with a one-time code |

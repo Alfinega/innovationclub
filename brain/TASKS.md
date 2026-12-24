@@ -9,3 +9,5 @@
 | T-2026-12-24-05 | Read the starter lessons and correct them | Owner | Open |
 | T-2026-12-24-06 | Judge code on the server before points count for prizes | Builder | Later |
 | T-2026-12-24-07 | Certificates to print, email or text messages, registration rate limit | Builder | Later, if wanted |
+
+Amendment, 2026-12-24: T-2026-12-24-01 is done, apart from signing in on the preview, which the owner tries.
