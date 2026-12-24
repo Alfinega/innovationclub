@@ -1,8 +1,6 @@
+import Link from "next/link";
+import { Empty, linkClass } from "@/components/ui";
+
 export default function DeniedPage() {
-  return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center text-center gap-2">
-      <h1 className="text-xl font-semibold">You don&apos;t have access to this page</h1>
-      <p className="text-ink-faint text-sm">If you think this is a mistake, contact your school admin.</p>
-    </div>
-  );
+  return <Empty as="h1" title="This page isn't part of your account">If you think it should be, ask your patron or the club admin. <Link href="/dashboard" className={linkClass}>Go to your home page</Link></Empty>;
 }

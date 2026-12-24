@@ -1,77 +1,51 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import { ChevronDown } from "lucide-react";
-import PageHeader from "@/components/dashboard/PageHeader";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CheckCircle2, Circle } from "lucide-react";
+import { requireUser } from "@/lib/auth";
 import { CURRICULUM } from "@/lib/curriculum";
+import { percent } from "@/lib/rules";
+import { lessonProgress } from "@/lib/scores";
+import { Bar, PageHead } from "@/components/ui";
 
-// In-dashboard curriculum view. Previously "Lessons" in the sidebar linked
-// straight to the public marketing page — different chrome entirely
-// (Navbar/Footer, no sidebar), which felt like getting bounced out of the
-// app. This stays inside the dashboard shell and actually shows the
-// topics, not just a link elsewhere.
-export default function DashboardLessonsPage() {
-  // Sidebar sub-links point at #t01, #t02, etc. Read the hash to compute
-  // the correct initial open trimester directly in the lazy initializer —
-  // not via useEffect+setState, which causes an extra render pass and
-  // trips React 19's set-state-in-effect lint rule for what's really just
-  // initial-state computation. SSR-safe: window is undefined server-side,
-  // where this correctly falls back to "01".
-  const [openTrimester, setOpenTrimester] = useState<string | null>(() => {
-    if (typeof window === "undefined") return "01";
-    const hash = window.location.hash.replace("#t", "");
-    return CURRICULUM.some((tri) => tri.n === hash) ? hash : "01";
-  });
+export const metadata: Metadata = { title: "Lessons" };
 
-  // Scrolling to the element IS a genuine side effect (DOM manipulation
-  // after mount), unlike the state computation above.
-  useEffect(() => {
-    if (openTrimester) {
-      document.getElementById(`t${openTrimester}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+export default async function LessonsPage() {
+  const me = await requireUser();
+  const lessons = await lessonProgress(me.id);
+  const current = lessons.find((l) => !l.done)?.trimester ?? 1;
   return (
-    <div>
-      <PageHeader
-        eyebrow="Lessons"
-        title="Curriculum, trimester by trimester."
-        subtitle="The full topic breakdown for all six trimesters — the same content as the public curriculum page, without leaving the dashboard."
-      />
-
-      <div className="space-y-3 max-w-3xl">
-        {CURRICULUM.map((tri) => {
-          const isOpen = openTrimester === tri.n;
+    <>
+      <PageHead label="Lessons" title="Six trimesters, step by step">Read a lesson, do its task, then mark it finished. Some practice challenges open when you finish their lesson.</PageHead>
+      <div className="max-w-3xl space-y-3">
+        {CURRICULUM.map((t) => {
+          const n = Number(t.n);
+          const list = lessons.filter((l) => l.trimester === n);
+          const done = list.filter((l) => l.done).length;
           return (
-            <div key={tri.n} id={`t${tri.n}`} className="border border-line bg-surface rounded-xl overflow-hidden scroll-mt-6">
-              <button
-                onClick={() => setOpenTrimester(isOpen ? null : tri.n)}
-                className="w-full flex items-center justify-between gap-3 p-5 text-left hover:bg-surface-2/50 transition-colors"
-              >
-                <div className="flex items-baseline gap-3 min-w-0">
-                  <span className="font-[family-name:var(--font-mono)] text-brand text-sm shrink-0">{tri.n}</span>
-                  <h2 className="font-[family-name:var(--font-display)] font-bold truncate">{tri.title}</h2>
+            <details key={t.n} open={n === current} className="group rounded-xl border border-line bg-surface">
+              <summary className="cursor-pointer list-none p-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="font-display font-bold"><span className="mr-3 font-mono text-sm font-normal text-brand-text">{t.n}</span>{t.title}</h2>
+                  <span className="shrink-0 text-xs text-ink-faint">{done} of {list.length}</span>
                 </div>
-                <ChevronDown
-                  size={18}
-                  className={`text-ink-faint shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-              {isOpen && (
-                <ul className="px-5 pb-5 space-y-2">
-                  {tri.topics.map((topic) => (
-                    <li key={topic} className="text-sm text-ink-faint leading-relaxed flex gap-2.5">
-                      <span className="text-brand shrink-0">·</span>
-                      {topic}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                <div className="mt-3"><Bar value={percent(done, list.length) ?? 0} label={`Trimester ${n} finished`} /></div>
+              </summary>
+              <ul className="border-t border-line p-2">
+                {list.map((l) => (
+                  <li key={l.id}>
+                    <Link href={`/dashboard/lessons/${l.slug}`} className="flex items-start gap-3 rounded-lg p-3 hover:bg-surface-2">
+                      {l.done ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-good" aria-label="Finished" /> : <Circle size={18} className="mt-0.5 shrink-0 text-ink-faint" aria-label="Not finished" />}
+                      <span className="flex-1"><span className="font-medium">{l.title}</span><span className="block text-sm text-ink-faint">{l.summary}</span></span>
+                      <span className="shrink-0 text-xs text-ink-faint">{l.minutes} min</span>
+                    </Link>
+                  </li>
+                ))}
+                {!list.length && <li className="p-3 text-sm text-ink-faint">Lessons for this trimester are still being written.</li>}
+              </ul>
+            </details>
           );
         })}
       </div>
-    </div>
+    </>
   );
 }

@@ -7,44 +7,52 @@
   --color-line: #1c1c34;
   --color-ink: #e4e4f0;
   --color-ink-muted: #ccccee;
-  --color-ink-faint: #8a8aaa;
+  --color-ink-faint: #9494b4;
   --color-brand: #2c6fed;
   --color-brand-dim: #1a52c4;
+  --color-brand-text: #6b9bf7;
   --color-gold: #d4a843;
-  --font-display: var(--font-syne), sans-serif;
-  --font-body: var(--font-outfit), sans-serif;
-  --font-mono: var(--font-jetbrains), monospace;
+  --color-good: #4ade80;
+  --color-bad: #f87171;
+  --font-display: "Syne Variable", sans-serif;
+  --font-body: "Outfit Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
 }
 
-html {
-  scroll-behavior: smooth;
+/* The light look is for signed-in pages, which are often read outdoors on a phone. */
+:root { color-scheme: dark; }
+.light {
+  color-scheme: light;
+  --color-bg: #f6f7fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #eceef7;
+  --color-line: #d5d9ea;
+  --color-ink: #12142a;
+  --color-ink-muted: #2f3356;
+  --color-ink-faint: #5a5f82;
+  --color-brand-text: #1a52c4;
+  --color-gold: #8a6410;
+  --color-good: #15803d;
+  --color-bad: #b91c1c;
 }
 
-body {
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: var(--font-body);
-}
+html { scroll-behavior: smooth; }
+body { font-variant-numeric: lining-nums; background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); }
+::selection { background: var(--color-brand); color: #fff; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
 
-::selection {
-  background: var(--color-brand);
-  color: #fff;
+.field {
+  width: 100%; margin-top: 0.375rem; border-radius: 0.5rem; padding: 0.55rem 0.75rem;
+  background: var(--color-surface-2); border: 1px solid var(--color-line); color: var(--color-ink); font-size: 0.925rem;
 }
+.field:focus { border-color: var(--color-brand); outline: none; }
 
-:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 4px;
-}
-
-/* Marquee — parent-brand ✦ ticker */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee-track {
-  animation: marquee 30s linear infinite;
-}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 30s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+.look-moon, .light .look-sun { display: none; }
+.light .look-moon { display: inline; }

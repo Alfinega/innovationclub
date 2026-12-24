@@ -4,7 +4,7 @@ import Footer from "@/components/site/Footer";
 import { CURRICULUM } from "@/lib/curriculum";
 
 export const metadata: Metadata = {
-  title: "Lessons — Innovation Club",
+  title: "Lessons",
   description: "The full six-trimester curriculum, broken down by topic.",
 };
 

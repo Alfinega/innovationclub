@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Navbar from "@/components/site/Navbar";
 import Footer from "@/components/site/Footer";
-import MarketingHero from "@/components/marketing/MarketingHero";
+import Hero from "@/components/hero/Hero";
 
 const MARQUEE = [
   "Computer Fundamentals", "Web Foundations", "HTML & CSS", "JavaScript",
@@ -64,7 +64,7 @@ export default function HomePage() {
 
         {/* 3D signature */}
         <section className="max-w-6xl mx-auto px-6">
-          <MarketingHero />
+          <Hero />
         </section>
 
         {/* Marquee */}
@@ -158,7 +158,7 @@ export default function HomePage() {
 
         {/* CTA */}
         <section className="max-w-6xl mx-auto px-6 pt-24 text-center">
-          <h2 className="font-[family-name:var(--font-display)] font-extrabold text-4xl sm:text-5xl">
+          <h2 className="font-[family-name:var(--font-display)] font-extrabold text-2xl sm:text-5xl">
             Ready to build
             <br />
             <span className="text-brand">something extraordinary?</span>

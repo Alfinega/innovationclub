@@ -1,3 +1,6 @@
+// Innovation Club, version 2. Every table lives in the Postgres schema "club",
+// apart from the tables of the first version in "public" (see brain/DECISIONS.md, D-2026-12-24-03).
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,152 +9,501 @@ datasource db {
   provider = "postgresql"
 }
 
-// ─────────────────────────────────────────────
-// Tenancy
-// ─────────────────────────────────────────────
+enum Role {
+  ADMIN
+  OPERATOR
+  PATRON
+  STUDENT
+}
+
+enum StudentStatus {
+  PENDING
+  ACTIVE
+  LEFT
+}
+
+enum Track {
+  COMPUTING
+  WEB
+  JAVASCRIPT
+  PYTHON
+  DATA
+  AI
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ChallengeKind {
+  QUIZ
+  CODE
+}
+
+enum AssignmentKind {
+  HOMEWORK
+  TEST
+  PRACTICAL
+  PROJECT
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  EXCUSED
+}
+
+enum EntryStatus {
+  SELECTED
+  CONFIRMED
+  QUALIFIED
+  OUT
+}
+
+enum PaymentMethod {
+  CASH
+  MOBILE_MONEY
+  BANK
+}
+
+enum SupportKind {
+  QUESTION
+  SESSION
+  PROBLEM
+  IDEA
+}
+
+enum SupportStatus {
+  OPEN
+  ANSWERED
+  CLOSED
+}
 
 model School {
-  id        String   @id @default(cuid())
-  name      String
-  slug      String   @unique // e.g. "makindye" — used in URLs and school-scoped queries
-  address   String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String    @id @default(cuid())
+  name       String
+  slug       String    @unique
+  district   String?
+  // A school typed into the public form waits here until an admin approves it.
+  approvedAt DateTime?
+  createdAt  DateTime  @default(now())
 
-  users    User[]
-  students Student[]
-  projects Project[]
+  users       User[]
+  students    Student[]
+  assignments Assignment[]
+  sessions    ClubSession[]
+  entries     TeamEntry[]
+  projects    GalleryProject[]
+  support     SupportRequest[]
 
   @@map("schools")
 }
 
-// ─────────────────────────────────────────────
-// Identity & roles
-// ─────────────────────────────────────────────
-
-enum Role {
-  ADMIN            // was SUPER_ADMIN — Alfinega, cross-school, no schoolId scope
-  SYSTEM_OPERATOR  // was SCHOOL_ADMIN — scoped to one School
-  PATRON           // was MENTOR — scoped to one School (Ugandan school-club terminology: the staff member who supervises a club)
-  STUDENT          // was PARENT — scoped to one School; the student's OWN login, not a guardian's
-  BREAK_GLASS      // emergency-only account; every use must be logged, see AuditLog
-}
-
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  passwordHash  String
-  name          String
-  role          Role
-  school        School?   @relation(fields: [schoolId], references: [id])
-  schoolId      String?   // null only for SUPER_ADMIN and BREAK_GLASS
-  isActive      Boolean   @default(true)
-  lastLoginAt   DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id              String    @id @default(cuid())
+  username        String    @unique
+  email           String?   @unique
+  name            String
+  role            Role
+  schoolId        String?
+  school          School?   @relation(fields: [schoolId], references: [id])
+  // Null until the person has used their one-time code to choose a password.
+  passwordHash    String?
+  inviteHash      String?
+  inviteExpiresAt DateTime?
+  active          Boolean   @default(true)
+  failedLogins    Int       @default(0)
+  lockedUntil     DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
 
-  // A parent account may be linked to one or more students (siblings)
-  studentLinks  StudentLink[]
-  auditLogs     AuditLog[]
-  projects      Project[]
+  student       Student?
+  authSessions  AuthSession[]
+  progress      LessonProgress[]
+  notes         LessonNote[]
+  attempts      Attempt[]
+  solves        Solve[]
+  saved         SavedResource[]
+  notifications Notification[]
+  support       SupportRequest[]
+  messages      SupportMessage[]
+  audit         AuditLog[]
 
-  @@index([schoolId])
+  @@index([schoolId, role])
   @@map("users")
 }
 
-// Explicit join table (not a loose FK) so a parent can have multiple children
-// and a student can — in theory — have multiple guardians with portal access.
-// Links a STUDENT-role account to their own Student record. Kept as an
-// explicit join (not a 1:1 FK) so the shape can support future cases —
-// e.g. a sibling pair, or reintroducing guardian access later — without
-// another schema migration. Named/renamed 2026-07-06 when the role
-// changed from PARENT (guardian-monitoring) to STUDENT (self-access):
-// was ParentStudent.parentId, now StudentLink.userId.
-model StudentLink {
-  id        String  @id @default(cuid())
-  user      User    @relation(fields: [userId], references: [id])
+model AuthSession {
+  // SHA-256 of the cookie value, so a copy of this table opens nothing.
+  id        String   @id
   userId    String
-  student   Student @relation(fields: [studentId], references: [id])
-  studentId String
-
-  @@unique([userId, studentId])
-  @@map("student_links")
-}
-
-// ─────────────────────────────────────────────
-// Students (carried forward from the Express app's schema, normalized)
-// ─────────────────────────────────────────────
-
-enum StudentStatus {
-  DAY_SCHOLAR
-  BOARDING_SCHOLAR
-}
-
-model Student {
-  id             String        @id @default(cuid())
-  school         School        @relation(fields: [schoolId], references: [id])
-  schoolId       String
-  firstName      String
-  middleName     String?
-  lastName       String
-  otherName      String?
-  gender         String?
-  className      String        // "Form 1", "Form 2", etc. — kept as string, see brain/database for enum discussion
-  stream         String?
-  status         StudentStatus?
-  termJoined     String?
-  email          String?
-  phone          String?
-  innovationClub Boolean       @default(false)
-  aiClub         Boolean       @default(false)
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-
-  linkedUsers    StudentLink[]
-
-  @@index([schoolId])
-  @@map("students")
-}
-
-// ─────────────────────────────────────────────
-// Gallery — real shipped student projects, added as they ship at demo
-// days. Starts empty and grows; never backfilled with placeholder rows.
-// ─────────────────────────────────────────────
-
-model Project {
-  id            String   @id @default(cuid())
-  title         String
-  url           String
-  description   String?
-  trimester     String   // e.g. "Trimester 2" — free text, matches the
-                         // public curriculum labels rather than a rigid enum
-  studentNames  String   // free text: "Nakato B., Okello J." — avoids a
-                         // heavier many-to-many for what is fundamentally
-                         // instructor-entered credit text
-  school        School   @relation(fields: [schoolId], references: [id])
-  schoolId      String
-  createdBy     User     @relation(fields: [createdById], references: [id])
-  createdById   String
-  createdAt     DateTime @default(now())
-
-  @@index([schoolId])
-  @@map("projects")
-}
-
-// ─────────────────────────────────────────────
-// Audit — mandatory for BREAK_GLASS, useful for everyone
-// ─────────────────────────────────────────────
-
-model AuditLog {
-  id        String   @id @default(cuid())
-  user      User     @relation(fields: [userId], references: [id])
-  userId    String
-  action    String   // e.g. "BREAK_GLASS_LOGIN", "STUDENT_UPDATE", "STUDENT_DELETE"
-  detail    Json?
-  ipAddress String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
   createdAt DateTime @default(now())
 
   @@index([userId])
-  @@index([action])
-  @@map("audit_logs")
+  @@map("auth_sessions")
+}
+
+model Student {
+  id         String        @id @default(cuid())
+  schoolId   String
+  school     School        @relation(fields: [schoolId], references: [id])
+  userId     String?       @unique
+  user       User?         @relation(fields: [userId], references: [id])
+  firstName  String
+  lastName   String
+  otherNames String?
+  gender     String?
+  className  String
+  stream     String?
+  boarding   Boolean?
+  termJoined String?
+  email      String?
+  phone      String?
+  innovation Boolean       @default(true)
+  ai         Boolean       @default(false)
+  status     StudentStatus @default(PENDING)
+  createdAt  DateTime      @default(now())
+
+  submissions Submission[]
+  attendance  Attendance[]
+  entries     TeamEntry[]
+  fees        Fee[]
+
+  @@index([schoolId, status])
+  @@map("students")
+}
+
+model Lesson {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  trimester Int
+  position  Int
+  title     String
+  summary   String
+  body      String
+  minutes   Int      @default(20)
+  videoUrl  String?
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  progress   LessonProgress[]
+  notes      LessonNote[]
+  challenges Challenge[]
+
+  @@index([trimester, position])
+  @@map("lessons")
+}
+
+model LessonProgress {
+  userId      String
+  lessonId    String
+  completedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@map("lesson_progress")
+}
+
+model LessonNote {
+  userId    String
+  lessonId  String
+  body      String
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@map("lesson_notes")
+}
+
+model Challenge {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  track        Track
+  difficulty   Difficulty
+  kind         ChallengeKind
+  prompt       String
+  // QUIZ: options is a list of strings and answer the index of the right one.
+  options      Json?
+  answer       Int?
+  // CODE: the student writes functionName; cases is [{ args, expected, hidden }].
+  // Expected values never leave the server.
+  functionName String?
+  starterCode  String?
+  cases        Json?
+  explanation  String?
+  // When set, the challenge opens after this lesson is finished.
+  lessonId     String?
+  lesson       Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  published    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+
+  attempts Attempt[]
+  solves   Solve[]
+
+  @@index([track, difficulty])
+  @@map("challenges")
+}
+
+model Attempt {
+  id          String    @id @default(cuid())
+  userId      String
+  challengeId String
+  correct     Boolean
+  answer      String
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([userId, challengeId])
+  @@map("attempts")
+}
+
+model Solve {
+  userId      String
+  challengeId String
+  points      Int
+  solvedAt    DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, challengeId])
+  @@index([solvedAt])
+  @@map("solves")
+}
+
+model Assignment {
+  id           String         @id @default(cuid())
+  schoolId     String
+  school       School         @relation(fields: [schoolId], references: [id])
+  title        String
+  instructions String
+  kind         AssignmentKind @default(HOMEWORK)
+  maxMarks     Int            @default(100)
+  opensAt      DateTime
+  dueAt        DateTime
+  createdAt    DateTime       @default(now())
+
+  submissions Submission[]
+
+  @@index([schoolId, dueAt])
+  @@map("assignments")
+}
+
+model Submission {
+  id           String     @id @default(cuid())
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  studentId    String
+  student      Student    @relation(fields: [studentId], references: [id])
+  text         String
+  link         String?
+  submittedAt  DateTime   @default(now())
+  late         Boolean    @default(false)
+  mark         Int?
+  feedback     String?
+  markedAt     DateTime?
+
+  @@unique([assignmentId, studentId])
+  @@map("submissions")
+}
+
+model ClubSession {
+  id           String   @id @default(cuid())
+  schoolId     String
+  school       School   @relation(fields: [schoolId], references: [id])
+  title        String
+  startsAt     DateTime
+  minutes      Int      @default(90)
+  place        String?
+  joinUrl      String?
+  recordingUrl String?
+  createdAt    DateTime @default(now())
+
+  attendance Attendance[]
+
+  @@index([schoolId, startsAt])
+  @@map("club_sessions")
+}
+
+model Attendance {
+  sessionId String
+  studentId String
+  status    AttendanceStatus
+  session   ClubSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student   Student          @relation(fields: [studentId], references: [id])
+
+  @@id([sessionId, studentId])
+  @@map("attendance")
+}
+
+model Competition {
+  id            String   @id @default(cuid())
+  name          String
+  stage         String
+  startsOn      DateTime
+  endsOn        DateTime
+  feePerLearner Int      @default(0)
+  categories    String[]
+  details       String?
+  open          Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  entries TeamEntry[]
+
+  @@map("competitions")
+}
+
+model TeamEntry {
+  id            String      @id @default(cuid())
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id])
+  schoolId      String
+  school        School      @relation(fields: [schoolId], references: [id])
+  studentId     String
+  student       Student     @relation(fields: [studentId], references: [id])
+  category      String
+  status        EntryStatus @default(SELECTED)
+  createdAt     DateTime    @default(now())
+
+  // One learner per category for each school, and one category per learner.
+  @@unique([competitionId, schoolId, category])
+  @@unique([competitionId, studentId])
+  @@map("team_entries")
+}
+
+model Fee {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  title     String
+  amount    Int
+  dueOn     DateTime
+  createdAt DateTime @default(now())
+
+  payments Payment[]
+
+  @@index([studentId])
+  @@map("fees")
+}
+
+// A record of money received by the club. The app itself moves no money.
+model Payment {
+  id           String        @id @default(cuid())
+  feeId        String
+  fee          Fee           @relation(fields: [feeId], references: [id])
+  amount       Int
+  method       PaymentMethod
+  reference    String?
+  paidOn       DateTime
+  recordedById String
+  // Payments are never deleted: a mistake is cancelled and stays on record.
+  cancelledAt  DateTime?
+  createdAt    DateTime      @default(now())
+
+  @@index([feeId])
+  @@map("payments")
+}
+
+model Resource {
+  id        String   @id @default(cuid())
+  title     String
+  author    String?
+  category  String
+  summary   String
+  url       String
+  createdAt DateTime @default(now())
+
+  saved SavedResource[]
+
+  @@map("resources")
+}
+
+model SavedResource {
+  userId     String
+  resourceId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, resourceId])
+  @@map("saved_resources")
+}
+
+model GalleryProject {
+  id           String   @id @default(cuid())
+  title        String
+  url          String
+  description  String?
+  trimester    Int
+  studentNames String
+  schoolId     String
+  school       School   @relation(fields: [schoolId], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@map("gallery_projects")
+}
+
+model SupportRequest {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id])
+  schoolId  String?
+  school    School?       @relation(fields: [schoolId], references: [id])
+  kind      SupportKind
+  subject   String
+  status    SupportStatus @default(OPEN)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  messages SupportMessage[]
+
+  @@index([schoolId, status])
+  @@map("support_requests")
+}
+
+model SupportMessage {
+  id        String         @id @default(cuid())
+  requestId String
+  request   SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  body      String
+  createdAt DateTime       @default(now())
+
+  @@index([requestId])
+  @@map("support_messages")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("audit_log")
 }

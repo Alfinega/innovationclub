@@ -8,7 +8,7 @@ import Footer from "@/components/site/Footer";
 // after the 2026-07-04 clean-slate wipe.
 
 export const metadata: Metadata = {
-  title: "Vascular Earth Initiative — Makindye Secondary School",
+  title: { absolute: "Vascular Earth Initiative — Makindye Secondary School" },
   description:
     "A smart sub-surface irrigation and atmospheric conditioning system by Makindye Secondary School students. Zayed Sustainability Prize 2027 submission.",
 };
