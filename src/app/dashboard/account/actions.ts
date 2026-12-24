@@ -1,50 +1,21 @@
 "use server";
 
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import bcrypt from "bcryptjs";
-import { revalidatePath } from "next/cache";
+import { act, audit, Problem, type Result } from "@/lib/actions";
+import { startSession } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { checkPassword, hashPassword } from "@/lib/secrets";
 
-export type ProfileActionState = { errors: string[]; success?: string };
-
-export async function updateProfileAction(
-  _prev: ProfileActionState,
-  formData: FormData
-): Promise<ProfileActionState> {
-  const session = await auth();
-  if (!session?.user) return { errors: ["You must be signed in."] };
-
-  const name = ((formData.get("name") as string) || "").trim();
-  const currentPassword = (formData.get("currentPassword") as string) || "";
-  const newPassword = (formData.get("newPassword") as string) || "";
-
-  const errors: string[] = [];
-  if (name.length < 2) errors.push("Name is required.");
-  if (newPassword && newPassword.length < 12) errors.push("New password must be at least 12 characters.");
-  if (newPassword && !currentPassword) errors.push("Enter your current password to set a new one.");
-  if (errors.length > 0) return { errors };
-
-  try {
-    const user = await prisma.user.findUnique({ where: { id: session.user.id } });
-    if (!user) return { errors: ["Account not found."] };
-
-    if (newPassword) {
-      const valid = await bcrypt.compare(currentPassword, user.passwordHash);
-      if (!valid) return { errors: ["Current password is incorrect."] };
-    }
-
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        name,
-        ...(newPassword ? { passwordHash: await bcrypt.hash(newPassword, 12) } : {}),
-      },
-    });
-
-    revalidatePath("/dashboard/account");
-    return { errors: [], success: newPassword ? "Profile and password updated." : "Profile updated." };
-  } catch (err) {
-    console.error("[updateProfile] failed:", err);
-    return { errors: ["Something went wrong. Please try again."] };
-  }
+export async function changePassword(_: Result, data: FormData) {
+  return act([], data, async (me) => {
+    const next = String(data.get("next") ?? "").slice(0, 200);
+    if (!(await checkPassword(String(data.get("now") ?? "").slice(0, 200), me.passwordHash))) throw new Problem("Your current password isn't right.");
+    if (next.length < 10) throw new Problem("Choose a password of at least 10 characters.");
+    if (next !== data.get("again")) throw new Problem("The two new passwords are different.");
+    await db.user.update({ where: { id: me.id }, data: { passwordHash: await hashPassword(next) } });
+    // Signs out every other device, then keeps this one signed in.
+    await db.authSession.deleteMany({ where: { userId: me.id } });
+    await startSession(me.id);
+    await audit(me.id, "PASSWORD_CHANGE");
+    return { ok: "Password changed. Your other devices are signed out." };
+  });
 }

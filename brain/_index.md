@@ -81,3 +81,9 @@
   were not re-verified against the current Next.js codebase in this pass —
   only the register-form fix was brain-logged. Flag for a full brain audit
   next time significant work touches those areas.
+
+---
+
+## Amendment, 2026-12-24
+
+The project was rebuilt from a clean start, change C-2026-12-24-01. Everything above and in the folders beside this file describes the first version and is kept as history. Start at [[README]].

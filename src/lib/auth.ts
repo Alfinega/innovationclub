@@ -1,103 +1,64 @@
-import NextAuth from "next-auth";
-import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import "server-only";
+import { cache } from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import type { Role } from "@prisma/client";
+import { db } from "./db";
+import { newToken, sha256 } from "./secrets";
 
-// Extend the session/JWT shape with the fields every dashboard route needs
-// to make its access-control decision without a second DB round-trip.
-declare module "next-auth" {
-  interface Session {
-    user: {
-      id: string;
-      role: string;
-      schoolId: string | null;
-      name: string;
-      email: string;
-    };
-  }
+const COOKIE = "ic_session";
+const DAYS = 14;
+
+export async function startSession(userId: string) {
+  const token = newToken();
+  const expiresAt = new Date(Date.now() + DAYS * 86400_000);
+  await db.authSession.deleteMany({ where: { userId, expiresAt: { lt: new Date() } } });
+  await db.authSession.create({ data: { id: sha256(token), userId, expiresAt } });
+  (await cookies()).set(COOKIE, token, {
+    httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires: expiresAt,
+  });
 }
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  // Explicit, not auto-detected — makes failures deterministic (throws
-  // clearly at startup if truly missing) instead of the intermittent
-  // MissingSecret errors seen in production (13 occurrences, 6 users,
-  // spanning every deployment today per Vercel runtime logs). Root cause
-  // is very likely AUTH_SECRET being scoped to Preview/Development only
-  // in Vercel's env var settings, not Production — verify the
-  // "Production" checkbox is ticked for that variable.
-  secret: process.env.AUTH_SECRET,
-  // Required for custom domains (innovate.alfinega.com is not *.vercel.app).
-  // Without this, Auth.js's UntrustedHost check can fail inside src/proxy.ts
-  // — and when it does, auth() can't verify ANY session, so the proxy
-  // treats every request as unauthenticated regardless of a valid login
-  // cookie. This is the most likely explanation for "login succeeds, then
-  // /dashboard shows the login page again": the login Server Action (Node
-  // runtime, same-origin request) may not hit this check the same way the
-  // proxy's cross-cutting middleware check does.
-  trustHost: true,
-  session: { strategy: "jwt" },
-  pages: { signIn: "/login" },
-  providers: [
-    Credentials({
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
+export async function endSession() {
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value;
+  if (token) await db.authSession.deleteMany({ where: { id: sha256(token) } });
+  jar.delete(COOKIE);
+}
 
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email as string },
-        });
-        if (!user || !user.isActive) return null;
-
-        const valid = await bcrypt.compare(
-          credentials.password as string,
-          user.passwordHash
-        );
-        if (!valid) return null;
-
-        // Break-glass logins are exceptional by definition — every single
-        // one is audited, not just failures. This is the one place where
-        // "it worked" is itself the event worth recording.
-        if (user.role === "BREAK_GLASS") {
-          await prisma.auditLog.create({
-            data: {
-              userId: user.id,
-              action: "BREAK_GLASS_LOGIN",
-              detail: { email: user.email },
-            },
-          });
-        }
-
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { lastLoginAt: new Date() },
-        });
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          schoolId: user.schoolId,
-        };
-      },
-    }),
-  ],
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.role = (user as { role: string }).role;
-        token.schoolId = (user as { schoolId: string | null }).schoolId;
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      session.user.id = token.sub as string;
-      session.user.role = token.role as string;
-      session.user.schoolId = token.schoolId as string | null;
-      return session;
-    },
-  },
+/** Read from the database on every request, so switching an account off works at once. */
+export const currentUser = cache(async () => {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  const session = await db.authSession.findUnique({
+    where: { id: sha256(token) },
+    include: { user: { include: { school: true, student: true } } },
+  });
+  if (!session || session.expiresAt < new Date() || !session.user.active) return null;
+  return session.user;
 });
+
+export type Me = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
+
+/** Every page and every action calls this itself; none relies on another layer having checked. */
+export async function requireUser(...roles: Role[]): Promise<Me> {
+  const me = await currentUser();
+  if (!me) redirect("/login");
+  if (roles.length && !roles.includes(me.role)) redirect("/dashboard/denied");
+  return me;
+}
+
+export const STAFF: Role[] = ["ADMIN", "OPERATOR", "PATRON"];
+export const isStaff = (me: Me) => me.role !== "STUDENT";
+
+/** The one school a staff page works on: their own, or the one an admin has picked. */
+export async function schoolInScope(me: Me, picked?: string) {
+  if (me.role !== "ADMIN") return me.school;
+  return picked
+    ? db.school.findUnique({ where: { id: picked } })
+    : db.school.findFirst({ orderBy: { name: "asc" } });
+}
+
+/** Refuses a record of another school, whatever id a form sends. */
+export const mayUseSchool = (me: Me, schoolId: string | null) =>
+  me.role === "ADMIN" || (isStaff(me) && me.schoolId !== null && me.schoolId === schoolId);

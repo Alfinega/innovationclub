@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Innovation Club
 
-## Getting Started
+Lessons, practice, classes, teams and fees for school coding clubs. An Alffy (Alfinega) project, live at https://innovate.alfinega.com
 
-First, run the development server:
+Read [brain/README.md](brain/README.md) before changing anything. It holds the decisions, risks and test results, and it is append-only.
+
+## Who does what
+
+| Role | Can do |
+|---|---|
+| Student | Lessons, notes, practice, leaderboard, hand in work, sessions, library, own progress and fees, support |
+| Patron | Everything for their own school: students, marking, attendance, teams, fees, support |
+| School operator | The same as a patron, plus the patron accounts of that school |
+| Admin | Every school, plus schools, people, lessons and challenges, competitions, gallery, activity log |
+
+## Run it on your computer
+
+You need Node.js 24 and Postgres.
 
 ```bash
+npm install
+export DATABASE_URL=postgresql://user:password@localhost:5432/innovationclub
+npm run db:migrate
+DEMO_PASSWORD=choose-something-long npm run db:demo   # lessons and invented people
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in as `demo.admin`, `demo.operator`, `demo.patron` or `amina.demo` with the password you chose. The demo refuses any database that is not on your own computer, and any that already has accounts.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Check a change
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run typecheck && npm run lint && npm test && npm run build
+```
 
-## Learn More
+## Settings
 
-To learn more about Next.js, take a look at the following resources:
+| Name | What for |
+|---|---|
+| `DATABASE_URL` | Pooled address the app uses |
+| `DATABASE_URL_UNPOOLED` | Direct address for migrations, set by Neon for each environment |
+| `DIRECT_DATABASE_URL` | The live database's direct address. A preview compares itself with this and never migrates the live one |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+There is no sign-in secret to set: sessions are kept in the database.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## The first admin
 
-## Deploy on Vercel
+```bash
+DATABASE_URL=... npm run admin:create -- "Full Name" username
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+It prints a one-time code. The person enters it at `/activate` and chooses their own password.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Never move
+
+`/makss/zayed/soilSkeleton` is printed in a prize application. Its address and content must stay.
