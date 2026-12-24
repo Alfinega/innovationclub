@@ -25,5 +25,5 @@ run("next", "build");
 if (process.env.VERCEL_ENV === "preview" && mayMigrate()) {
   const clean = { PATH: process.env.PATH, HOME: "/tmp" } as unknown as NodeJS.ProcessEnv;
   spawnSync("sh", ["-c", "mkdir -p /tmp/try && cd /tmp/try && echo '{}' > package.json && npm i --ignore-scripts --no-audit --no-fund playwright@1.66.1 @sparticuz/chromium@158.0.1 2>&1 | tail -2"], { stdio: "inherit", env: clean });
-  spawnSync("npx", ["tsx", "scripts/try-cloudflare.mts"], { stdio: "inherit", timeout: 330_000 });
+  spawnSync("npx", ["tsx", "scripts/try-cloudflare.mts"], { stdio: "inherit", timeout: 400_000 });
 }

@@ -109,9 +109,14 @@ export class LiveLink {
   private async drop(lines: RTCRtpTransceiver[], kind: Kind | null) {
     const mids = lines.map((l) => l.mid);
     lines.forEach((l) => { l.direction = "inactive"; });
-    const offer = await this.offer();
-    const { answer } = await this.post<{ answer?: Sdp }>({ op: "close", mids, offer, kind });
-    if (answer) await this.pc.setRemoteDescription(answer);
+    try {
+      const offer = await this.offer();
+      const { answer } = await this.post<{ answer?: Sdp }>({ op: "close", mids, offer, kind });
+      if (answer) await this.pc.setRemoteDescription(answer);
+    } finally {
+      // Without an answer the offer is taken back, or every agreement after it would fail.
+      if (this.pc.signalingState === "have-local-offer") await this.pc.setLocalDescription({ type: "rollback" });
+    }
     this.onChange();
   }
 
