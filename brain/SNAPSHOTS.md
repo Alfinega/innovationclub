@@ -9,3 +9,4 @@
 | S-2026-12-24-05 | Live database before Python practice | A copy held by the owner |
 | S-2026-12-24-06 | Python practice live, commit `d12de3b` | Branch `alffy` |
 | S-2026-12-24-07 | Before live classes, the new design and the home pages: commit `34bb607`, and a copy of the live database | Branch `alffy`, and a copy held by the owner |
+| S-2026-12-24-08 | Live classes, the new design and the home pages, commit `7c679d2` | Branch `alffy` |

@@ -184,3 +184,14 @@ Run on the builder's computer in Chromium with a stand-in for the video service,
 | Every page for each role, light and dark, 390 and 1280 px | axe, no faults | VERIFIED |
 | A site with an admin and nothing else | Browser run | VERIFIED |
 | Real people doing their own work with it | | NOT VERIFIED |
+
+## V-2026-12-24-12: after going live
+
+| Check | How | Result |
+|---|---|---|
+| The front page, joining, sign in, and the prize page at its old address | Opened on the live site | VERIFIED |
+| The four live class settings are there, and Cloudflare accepts them | The live build's own check, which prints no value | VERIFIED |
+| Pages outside a class may not use the camera or microphone | The header on the live sign-in page | VERIFIED |
+| The same number of accounts, schools, lessons and challenges as before, and no invented people | Counted before and after | VERIFIED |
+| No errors on the live site after the release | Vercel's error list | VERIFIED |
+| A class on the live site, and any page behind the sign-in there | | NOT VERIFIED, T-2026-12-24-23 |
