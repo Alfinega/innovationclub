@@ -11,3 +11,13 @@
 | T-2026-12-24-07 | Certificates to print, email or text messages, registration rate limit | Builder | Later, if wanted |
 
 Amendment, 2026-12-24: T-2026-12-24-01 is done, apart from signing in on the preview, which the owner tries.
+
+## Amendment, 2026-12-24, Python practice
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-09 | Try the preview, then say whether Python practice goes live | Owner | Open |
+| T-2026-12-24-10 | Try Python on a real low-end phone and on an iPhone | Owner | Open |
+| T-2026-12-24-11 | Quizzes with many questions and one score | Builder | Proposed, not approved |
+| T-2026-12-24-12 | Small data tasks in Python with a table of data supplied | Builder | Proposed, not approved |
+| T-2026-12-24-13 | Stop new previews from copying the live database | Builder, with the owner's yes for the setting | Open |

@@ -24,3 +24,15 @@
 | D-2026-12-24-13 | Practice and a leaderboard are now built | On 2026-07-08 they were declined until "a real scoring source is defined". There is one now: 23 challenges judged against stored answers. The owner's request of 2026-12-24 asked for what the portals have |
 | D-2026-12-24-14 | A preview gets the invented demo people, with no password set | It lets the owner try each role without touching real records |
 | D-2026-12-24-15 | The 3D hero stays, now on `@babylonjs/core` directly | It is the core of the look. One package fewer to keep in step with React |
+
+## Amendments, 2026-12-24, Python practice
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-16 | Python runs in the student's browser with Pyodide 314.0.8, which is the real Python 3.14 | MicroPython is far smaller (0.22 MB against about 6 MB) but was tried and gives wrong or missing results for things students are taught, such as reversed slices, `title()` and the order of a dictionary |
+| D-2026-12-24-17 | The Python files come from our own site, cut into parts of 1 MB, and each part is kept on the device as it arrives | No other company sees the students. When a connection breaks, only the missing parts are fetched again, with three more tries before the student is told |
+| D-2026-12-24-18 | Python runs in a module worker that stays open between runs, and is thrown away after an endless loop or a crash | Starting it is slow, so it is started ahead of the next run. Pyodide refuses the older kind of worker |
+| D-2026-12-24-19 | A Python challenge with no function name is a whole program: it gets lines of input and its printed text is compared. Spaces at line ends and empty lines at the end don't count | It is how beginners write Python, and an extra space is not a wrong answer |
+| D-2026-12-24-20 | The language follows the subject: Python for PYTHON, JavaScript for the rest | It needs no new column and no migration |
+| D-2026-12-24-21 | A streak day is a day, in Kampala time, with a lesson finished, a challenge tried or work handed in. Today only breaks the streak once it is over | It rewards trying, not only being right |
+| D-2026-12-24-22 | Three easy Python challenges are open from the first day. The others open after their lesson, as before | The Python lessons are in Trimester 3, and a new student should be able to try it at once |

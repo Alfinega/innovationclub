@@ -18,4 +18,5 @@ if (mayMigrate()) {
 } else {
   console.warn("[build] This preview has no database of its own, so migrations and starter lessons are skipped. Pages that need data will show an error.");
 }
+run("tsx", "scripts/python-files.ts");
 run("next", "build");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { feeBalance, judge, percent, pointsFor, publicName, rank, safeNext, sameValue, slugify, webAddress } from "../src/lib/rules";
+import { feeBalance, judge, percent, pointsFor, publicName, rank, safeNext, sameValue, slugify, webAddress, kampalaDay, streak, weeklyPoints } from "../src/lib/rules";
 import { checkPassword, hashCode, hashPassword, newCode } from "../src/lib/secrets";
 import { mayMigrate, migrationUrl } from "../src/lib/database-url";
 import { kampala, kampalaField } from "../src/lib/format";
@@ -86,4 +86,20 @@ test("form times are read as Kampala time", () => {
   assert.equal(kampala("2027-01-15")?.toISOString(), "2027-01-14T21:00:00.000Z");
   assert.equal(kampalaField(new Date("2027-01-15T11:30:00Z")), "2027-01-15T14:30");
   assert.equal(kampala("2027-13-40"), null);
+});
+
+test("a streak counts days in a row in Kampala and lasts through the next day", () => {
+  const days = ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-11-30", "2026-12-01"];
+  assert.deepEqual([streak(days, "2026-12-22").now, streak(days, "2026-12-23").now, streak(days, "2026-12-24").now], [3, 3, 0]);
+  assert.equal(streak(days, "2026-12-24").best, 4);
+  assert.equal(streak(["2026-11-30", "2026-12-01"], "2026-12-01").now, 2);
+  assert.deepEqual(streak([], "2026-12-24"), { now: 0, best: 0, today: false, lastSeven: ["18", "19", "20", "21", "22", "23", "24"].map((d) => ({ day: `2026-12-${d}`, done: false })) });
+  assert.equal(kampalaDay(new Date("2026-12-23T21:00:00Z")), "2026-12-24");
+  assert.equal(kampalaDay(new Date("2026-12-23T20:59:59Z")), "2026-12-23");
+});
+
+test("weekly points start on Monday and drop what is older", () => {
+  const at = (t: string, points: number) => ({ points, solvedAt: new Date(t) });
+  const rows = weeklyPoints([at("2026-12-20T20:59:00Z", 10), at("2026-12-20T21:00:00Z", 20), at("2026-12-24T09:00:00Z", 30), at("2026-01-01T09:00:00Z", 99)], "2026-12-24", 3);
+  assert.deepEqual(rows, [{ start: "2026-12-07", points: 0 }, { start: "2026-12-14", points: 10 }, { start: "2026-12-21", points: 50 }]);
 });

@@ -45,6 +45,9 @@ async function main() {
     await db.lessonProgress.createMany({ data: lessons.slice(0, 9 - i).map((l) => ({ userId: u.id, lessonId: l.id })) });
     await db.solve.createMany({ data: challenges.slice(i, i + 9 - i).map((c, n) => ({ userId: u.id, challengeId: c.id, points: pointsFor(c.difficulty, c.kind, 0), solvedAt: day(-n * 3 - i) })) });
   }
+  // A few weeks of tries, so the streak and the chart have something to show.
+  for (const [i, s] of students.entries())
+    await db.attempt.createMany({ data: [0, 1, 2, 3, 6, 7, 9, 13, 14, 15, 20].filter((d) => d >= i).map((d) => ({ userId: s.userId!, challengeId: challenges[d % challenges.length].id, correct: false, answer: "0", createdAt: day(-d, 8) })) });
   await db.student.createMany({ data: [["Irene", "Waiting"], ["Joel", "Waiting"]].map(([firstName, lastName]) => ({ firstName, lastName, className: "Senior 1", schoolId: one.id })) });
 
   const mine = students.slice(0, 6);

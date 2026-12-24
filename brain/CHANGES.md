@@ -18,3 +18,14 @@ Earlier changes are in [[changelog/_index]].
 - **Why:** see D-2026-12-24-12 and 14.
 - **Files:** `prisma/schema.prisma`, migration `20261224105500_open_school_registration` (renames `approvedAt` to `checkedAt`), the register, schools, students, people and gallery pages and actions, `src/lib/auth.ts`, `scripts/seed-demo.ts`, `scripts/build.ts`, `package.json` (Node.js 24, as set in Vercel).
 - **Checks:** V-2026-12-24-02.
+
+## C-2026-12-24-04: Python practice, a streak and weekly points
+
+- **Asked for by the owner** on 2026-12-24 at 14:25 Kampala ("Yes, build those"), and at 14:30: students must be able to practise there, with code that runs without errors that are not their own. Built for a preview. Going live needs a separate yes.
+- **New files:** `src/lib/python.ts`, `src/lib/python-runner.ts`, `src/components/Rhythm.tsx`, `content/python-challenges.ts`, `scripts/python-files.ts`, `tests/python.test.ts`.
+- **Changed:** the practice pages and actions, the student Home page, the challenge editor, `src/lib/rules.ts`, `src/lib/runner.ts`, `src/lib/scores.ts`, `content/challenges.ts`, the seed and build scripts, `next.config.ts`, `package.json` (adds `pyodide` 314.0.8), `.gitignore`.
+- **What a student sees:** 25 Python challenges, 9 of them whole programs that read `input()` and print, and 16 functions. Errors give the line, the reason and a hint. A near miss says whether only capitals, spaces or decimal places differ. Home shows a streak and the points of the last 12 weeks.
+- **Faults found by testing in a real browser, and mended:** Python refused the older kind of worker; fast typing after Enter put letters in the wrong place; a run left on another challenge used up the next one's time; one slow or broken download lost everything that had arrived.
+- **No database migration.** Starter content only adds challenges that are missing.
+- **Decisions:** D-2026-12-24-16 to 22. **Risks:** R-2026-12-24-09 to 13. **Checks:** V-2026-12-24-04.
+- **Note:** C-2026-12-24-03 is on the branch `brain/live-2026-12-24`, which waits for the owner. Both add to the ends of the same files, so whichever is merged second needs both sets of lines kept.

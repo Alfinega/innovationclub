@@ -5,7 +5,7 @@ import type { Track } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { TRACKS, words } from "@/lib/format";
-import { POINTS, percent } from "@/lib/rules";
+import { POINTS, codeLanguage, percent } from "@/lib/rules";
 import { Badge, Empty, PageHead, Pills, Stats, type Tone } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Practice" };
@@ -41,7 +41,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
                 <h2 className="font-medium">{c.title}</h2>
                 {c.solves.length ? <CheckCircle2 size={18} className="shrink-0 text-good" aria-label="Solved" /> : locked && <Lock size={16} className="shrink-0 text-ink-faint" aria-label="Locked" />}
               </div>
-              <p className="mt-3 flex flex-wrap gap-1.5"><Badge tone={LEVEL[c.difficulty]}>{words(c.difficulty)}, {POINTS[c.difficulty]} points</Badge><Badge>{TRACKS[c.track]}</Badge><Badge>{c.kind === "CODE" ? "Write code" : "Quiz"}</Badge></p>
+              <p className="mt-3 flex flex-wrap gap-1.5"><Badge tone={LEVEL[c.difficulty]}>{words(c.difficulty)}, {POINTS[c.difficulty]} points</Badge><Badge>{TRACKS[c.track]}</Badge><Badge>{c.kind === "CODE" ? `Write ${codeLanguage(c.track)}` : "Quiz"}</Badge></p>
               <p className="mt-3 text-xs text-ink-faint">{locked ? `Finish "${c.lesson!.title}" to open this` : `Solved by ${c._count.solves}`}</p>
             </>
           );

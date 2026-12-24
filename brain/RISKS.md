@@ -15,3 +15,13 @@
 | ID | Risk | Size | What is done about it |
 |---|---|---|---|
 | R-2026-12-24-08 | Anyone can create a school name through the public form, and it then shows in the form's list | Medium, accepted by the owner on 2026-08-30 | Admins get a notice and can merge or rename it |
+
+## Amendments, 2026-12-24, Python practice
+
+| ID | Risk | Size | What is done about it |
+|---|---|---|---|
+| R-2026-12-24-09 | Any new preview branch gets a copy of the live database, real accounts included | High | Reuse the branch `rebuild/fresh-start`, whose database holds invented people only. Before other branches are used, set Neon to start previews from a branch without real people. That is a setting for the owner to approve |
+| R-2026-12-24-10 | The first Python run downloads about 6.4 MB on each device, which costs the student data | Medium | The page says so before the first run, shows how far it is, and keeps the files |
+| R-2026-12-24-11 | Python needs Chrome 80, Safari 15, Firefox 114 or newer, and enough memory | Medium | An older browser gets a plain message. No real low-end phone was tried |
+| R-2026-12-24-12 | R-2026-12-24-02 holds for Python too: answers are produced in the browser, so points can be faked | Medium | As in R-2026-12-24-02. No prizes on points yet |
+| R-2026-12-24-13 | `npm audit` lists 4 high notices in a package that Prisma uses itself | Low | The fix needs Prisma 8, a breaking change, so it is left for its own task |

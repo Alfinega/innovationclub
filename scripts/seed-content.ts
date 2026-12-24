@@ -17,7 +17,7 @@ export async function seedContent() {
   const challenges = await db.challenge.createMany({
     data: [
       ...QUIZZES.map((q) => ({ ...base(q), kind: "QUIZ" as const, options: q.options, answer: q.answer })),
-      ...CODE.map((c) => ({ ...base(c), kind: "CODE" as const, functionName: c.functionName, starterCode: c.starterCode, cases: c.cases as unknown as Prisma.InputJsonValue })),
+      ...CODE.map((c) => ({ ...base(c), kind: "CODE" as const, functionName: c.functionName || null, starterCode: c.starterCode, cases: c.cases as unknown as Prisma.InputJsonValue })),
     ],
     skipDuplicates: true,
   });

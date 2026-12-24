@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LESSONS } from "../content/lessons";
-import { CODE, QUIZZES } from "../content/challenges";
+import { CODE, JAVASCRIPT_CODE, QUIZZES } from "../content/challenges";
 import { judge } from "../src/lib/rules";
 
 const slugs = new Set(LESSONS.map((l) => l.slug));
@@ -25,7 +25,7 @@ test("each quiz has one right answer among different choices", () => {
   }
 });
 
-for (const c of CODE) {
+for (const c of JAVASCRIPT_CODE) {
   test(`the model answer passes "${c.title}", and the starting code does not`, () => {
     const run = (code: string) => {
       const fn = new Function(`${code}\nreturn ${c.functionName};`)();
