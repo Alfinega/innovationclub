@@ -19,6 +19,14 @@ Earlier changes are in [[changelog/_index]].
 - **Files:** `prisma/schema.prisma`, migration `20261224105500_open_school_registration` (renames `approvedAt` to `checkedAt`), the register, schools, students, people and gallery pages and actions, `src/lib/auth.ts`, `scripts/seed-demo.ts`, `scripts/build.ts`, `package.json` (Node.js 24, as set in Vercel).
 - **Checks:** V-2026-12-24-02.
 
+## C-2026-12-24-03: version 2 goes live
+
+- **Approved by the owner** on 2026-12-24 at 14:10 Kampala, in the words "Put it live". Pull request 1 was merged as `7411a95`.
+- **Effect:** the live build created the schema `club` and added the starter lessons, challenges and links. The first version's tables stay in `public`, empty.
+- **First admin:** made for the owner.
+- **To go back:** redeploy commit `b9a2cf9` in Vercel. Its tables are still there.
+- **Checks:** V-2026-12-24-03.
+
 ## C-2026-12-24-04: Python practice, a streak and weekly points
 
 - **Asked for by the owner** on 2026-12-24 at 14:25 Kampala ("Yes, build those"), and at 14:30: students must be able to practise there, with code that runs without errors that are not their own. Built for a preview. Going live needs a separate yes.
@@ -29,3 +37,11 @@ Earlier changes are in [[changelog/_index]].
 - **No database migration.** Starter content only adds challenges that are missing.
 - **Decisions:** D-2026-12-24-16 to 22. **Risks:** R-2026-12-24-09 to 13. **Checks:** V-2026-12-24-04.
 - **Note:** C-2026-12-24-03 is on the branch `brain/live-2026-12-24`, which waits for the owner. Both add to the ends of the same files, so whichever is merged second needs both sets of lines kept.
+
+## C-2026-12-24-05: Python practice goes live
+
+- **Approved by the owner** on 2026-12-24 at 15:39 Kampala, in the words "Put it live". Pull request 3 was merged as `d12de3b`.
+- **Before:** a copy of the live database was made, S-2026-12-24-05.
+- **Effect:** 25 Python challenges were added, 48 in all. No table changed, and accounts, lessons and older challenges are the same as before.
+- **To go back:** redeploy `7411a95` in Vercel, and hide the 25 Python challenges, because that version would try to run them as JavaScript.
+- **Checks:** V-2026-12-24-05.

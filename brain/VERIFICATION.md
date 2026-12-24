@@ -40,6 +40,18 @@ All on a local Postgres 16 with invented people.
 | Preview pages that read the database open, and a signed-out visitor to a dashboard page is sent to sign in | Fetched `/register` and `/dashboard/fees` | VERIFIED |
 | Signing in on the preview | | NOT VERIFIED there. The same steps pass locally. The owner tries it with a one-time code |
 
+## V-2026-12-24-03: checks after going live
+
+| Check | How | Result |
+|---|---|---|
+| Live build | Vercel deployment for `7411a95` ready | VERIFIED |
+| Live database | 18 lessons, 23 challenges, 7 links, and no schools or students at the start | VERIFIED |
+| Home, register, activate and projects pages, and the prize page at its old address | Opened in a browser | VERIFIED |
+| A signed-out visitor to `/dashboard/students` is sent to sign in | Opened in a browser | VERIFIED |
+| Signing in with a one-time code on the preview | The owner did it with the demo admin at 14:04 Kampala | VERIFIED |
+| Signing in on the live site, and a real registration there | | NOT VERIFIED, the owner's first sign-in will show it |
+| Errors since going live | Vercel runtime errors: only a notice from the database driver about a future version | VERIFIED |
+
 ## V-2026-12-24-04: Python practice, streak and weekly points
 
 Run on the builder's computer, against a fresh local database, in Chromium. The connection speeds were made by a proxy.
@@ -67,3 +79,16 @@ Run on the builder's computer, against a fresh local database, in Chromium. The 
 | Python's files are there, compressed and kept for a year | Fetched the start file from the preview. The large parts were not fetched | PARTIALLY VERIFIED |
 | Invented tries added, so the streak shows | 65 rows, in the preview database only | VERIFIED |
 | Running Python on the preview while signed in, and the real download size there | | NOT VERIFIED. The owner tries it first |
+
+## V-2026-12-24-05: checks after Python practice went live
+
+| Check | How | Result |
+|---|---|---|
+| Live build | Vercel deployment for `d12de3b` ready | VERIFIED |
+| Existing accounts, 18 lessons and 23 older challenges are unchanged | Fingerprints of the rows before and after are the same | VERIFIED |
+| No invented people on the live site | 0 demo accounts, schools, students or tries | VERIFIED |
+| Home, register, sign-in, and the prize page at its old address | Opened in a browser | VERIFIED |
+| A signed-out visitor to a practice page is sent to sign in | Opened in a browser | VERIFIED |
+| The live site serves Python | All 13 large parts and the main program file opened. A part that doesn't exist gives "not found" | VERIFIED |
+| Errors in the first minutes | Vercel runtime errors: only the known notice from the database driver | VERIFIED |
+| A student running Python on the live site, a real phone, Safari, Firefox | | NOT VERIFIED |
