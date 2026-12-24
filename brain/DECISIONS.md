@@ -50,3 +50,33 @@
 | ID | Decision | Why |
 |---|---|---|
 | D-2026-12-24-26 | There is one club, Innovation Club, and AI is part of its lessons. No form offers "AI Club". The columns `innovation` and `ai` stay in the database, unused | The owner's words. Dropping columns would lose what earlier students answered |
+
+## Amendment, 2026-12-24, live classes
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-27 | Live classes run inside the site on Cloudflare Realtime, as EDUCOM's do. No links to calls in other apps | The owner's words. One place to join, and the club decides who is in the room |
+| D-2026-12-24-28 | Every request goes through one address, `/api/class/[id]`, which checks the person, their school and their seat each time. The page is never trusted, and what an offer carries is read from the offer itself | A hidden button protects nothing |
+| D-2026-12-24-29 | Students never send video, and send sound only while staff allow it. They see each other as a first name and one initial | They are children. There is no private picture or call between them |
+| D-2026-12-24-30 | Picture and sound are not recorded. Chat is kept with the session, and staff can read it afterwards, hidden messages too | Someone must be able to look into a complaint |
+| D-2026-12-24-31 | Only `/class/...` may use the camera, the microphone or the screen. Links to it load the page afresh, because a browser keeps the rights of the page it first opened | Every other page stays locked, as before |
+
+## Amendment, 2026-12-24, the new design
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-32 | The 3D scene is a hill climbed in six terraces. It replaces the Babylon scene, and the design note that made that one "core identity" | Makindye is a hill, and the club is a climb in six steps. The scene now says what the club does without reading |
+| D-2026-12-24-33 | The hill is drawn with our own small WebGL code, over a still picture that shows first. Weak phones, data saver, slow links, reduced motion and browsers without 3D keep the picture | Most visitors are on phones and pay for data |
+| D-2026-12-24-34 | Light colours first, dark by the device or by choice | It is read outdoors. The dark page looked like many others |
+| D-2026-12-24-35 | Home pages lead with the next thing to do, and numbers come after | Numbers told people how they stood, not what to do |
+| D-2026-12-24-36 | Gold is only for points and demo day, blue means "you can press this" | A colour that means one thing can be read at a glance |
+
+## Amendment, 2026-12-24, the rest of the class features and the home pages
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-37 | The server decides who is in which room, who waits and who may draw. A page is told only about people it may see and hear | Same rule as D-28 |
+| D-2026-12-24-38 | Breakout rooms are off until staff open them, staff can visit any room, and chat in a room is kept with the class | Children are never alone with each other unseen |
+| D-2026-12-24-39 | The word filter stops a message and tells the student why. It raises no alarm | An alarm needs someone whose job it is to answer it. Nobody has that job here yet |
+| D-2026-12-24-40 | A staff meeting is a session students never see, and every member of staff in it can run it | The club's staff meetings are small |
+| D-2026-12-24-41 | Each role's home answers what that person came to do on the first phone screen. Numbers come last | Continues D-35 |

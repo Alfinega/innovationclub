@@ -17,16 +17,16 @@ export default async function PeoplePage() {
   ]);
   return (
     <>
-      <PageHead label="People" title={admin ? "Admins, operators and patrons" : "Patrons at your school"}>Accounts are switched off, never deleted, so the record of who did what stays whole. Students are on their own page.</PageHead>
+      <PageHead title="People" add={admin ? "Add a person" : "Add a patron"} label={admin ? "Admins, operators and patrons" : "Patrons at your school"}>Switch an account off when someone leaves. Their records stay.</PageHead>
       <Table head={["Name", "Username", "Role", "School", "Last sign-in", ""]} empty="Nobody yet" rows={people.map((p) => ({
         key: p.id,
-        cells: [<span key="n" className={p.active ? "" : "text-ink-faint line-through"}>{p.name}</span>, <span key="u" className="font-mono text-xs">{p.username}</span>, ROLES[p.role], p.school?.name ?? "All", p.lastLoginAt ? showDay(p.lastLoginAt) : <Badge key="l">{p.passwordHash ? "Never" : "Code not used"}</Badge>,
+        cells: [<span key="n" className={p.active ? "" : "text-ink-faint line-through"}>{p.name}</span>, <span key="u" className="font-mono text-sm">{p.username}</span>, ROLES[p.role], p.school?.name ?? "All", p.lastLoginAt ? showDay(p.lastLoginAt) : <Badge key="l">{p.passwordHash ? "Never" : "Code not used"}</Badge>,
           <div key="a" className="flex flex-wrap gap-4">
             {p.active && <ActionForm action={newCode} submit="New code" quiet className="" confirm={p.passwordHash ? `Make a new code for ${p.name}? They can use it to choose a new password.` : undefined}><input type="hidden" name="userId" value={p.id} /></ActionForm>}
             {p.id !== me.id && <ActionForm action={setActive} submit={p.active ? "Switch off" : "Switch on"} quiet className="" confirm={p.active ? `Switch off ${p.name}'s account? They are signed out at once.` : undefined}><input type="hidden" name="userId" value={p.id} /></ActionForm>}
           </div>],
       }))} />
-      <Card title={admin ? "Add a person" : "Add a patron"} className="mt-8 max-w-2xl">
+      <Card id="new" title={admin ? "Add a person" : "Add a patron"} className="mt-8 max-w-2xl">
         <ActionForm action={addPerson} submit="Add and make a code">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" name="name" minLength={3} required />

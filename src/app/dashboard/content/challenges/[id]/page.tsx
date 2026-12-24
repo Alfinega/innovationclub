@@ -20,7 +20,7 @@ export default async function EditChallenge({ params }: { params: Promise<{ id: 
   const lessons = await db.lesson.findMany({ orderBy: [{ trimester: "asc" }, { position: "asc" }], select: { id: true, title: true, trimester: true } });
   return (
     <div className="max-w-3xl">
-      <PageHead label="Content" title={c ? "Edit challenge" : "New challenge"}><Link href="/dashboard/content?show=challenges" className={linkClass}>All challenges</Link>{c?.published && <>, <Link href={`/dashboard/practice/${c.slug}`} className={linkClass}>try it yourself</Link></>}</PageHead>
+      <PageHead title={c ? "Edit challenge" : "New challenge"}><Link href="/dashboard/content?show=challenges" className={linkClass}>All challenges</Link>{c?.published && <>, <Link href={`/dashboard/practice/${c.slug}`} className={linkClass}>try it yourself</Link></>}</PageHead>
       <ActionForm action={saveChallenge} submit="Save challenge" keep>
         {c && <input type="hidden" name="challengeId" value={c.id} />}
         <Field label="Title" name="title" defaultValue={c?.title} required />
@@ -35,7 +35,7 @@ export default async function EditChallenge({ params }: { params: Promise<{ id: 
           <Field label="Number of the right answer" name="answer" type="number" min={1} defaultValue={c?.answer != null ? c.answer + 1 : ""} />
         </Card>
         <Card title="For code" className="space-y-4">
-          <p className="text-sm text-ink-faint">{`Students write Python when the subject is Python, and JavaScript for every other subject. For a whole Python program that uses input() and print(), leave the function name empty. Then "args" holds one text with the lines to read, such as ["3\\n4"], and "expected" is what it should print.`}</p>
+          <p className="text-ink-faint">{`Students write Python when the subject is Python, and JavaScript for every other subject. For a whole Python program that uses input() and print(), leave the function name empty. Then "args" holds one text with the lines to read, such as ["3\\n4"], and "expected" is what it should print.`}</p>
           <Field label="Function name" name="functionName" defaultValue={c?.functionName ?? ""} />
           <Area label="Starting code" name="starterCode" rows={5} defaultValue={c?.starterCode ?? ""} className="font-mono" />
           <Area label="Test cases" name="cases" rows={8} defaultValue={c?.cases ? JSON.stringify(c.cases, null, 2) : SAMPLE} hint="Hidden cases never show their answer to students." />

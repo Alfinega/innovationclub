@@ -9,6 +9,9 @@
 export type Trimester = {
   n: string;
   title: string;
+  /** The thing students make, in words for someone who has never coded. Drawn on the front page's hill, in the same order. */
+  build: string;
+  how: string;
   topics: string[];
 };
 
@@ -16,6 +19,8 @@ export const CURRICULUM: Trimester[] = [
   {
     n: "01",
     title: "Computer Fundamentals & Web Foundations",
+    build: "A website any phone can open",
+    how: "You learn how a computer works, spreadsheets, HTML, CSS and Git. Then you put a school or personal site online.",
     topics: [
       "Hardware and operating systems in programmer terms — CPU, RAM, and storage explained through how code actually runs",
       "File systems and paths as repository discipline, not just folders",
@@ -30,6 +35,8 @@ export const CURRICULUM: Trimester[] = [
   {
     n: "02",
     title: "Web App Development & Databases",
+    build: "A web app that remembers",
+    how: "You learn JavaScript and databases. One project is a sign-up system for a school event.",
     topics: [
       "JavaScript fundamentals: variables, functions, control flow",
       "DOM manipulation, forms, and interactivity",
@@ -42,6 +49,8 @@ export const CURRICULUM: Trimester[] = [
   {
     n: "03",
     title: "Desktop App Development & Python",
+    build: "A program for a computer",
+    how: "You learn Python, then windows and buttons. Projects include a shop's till and a fees calculator.",
     topics: [
       "Introduction to Python",
       "Python logic: variables, loops, and functions",
@@ -54,6 +63,8 @@ export const CURRICULUM: Trimester[] = [
   {
     n: "04",
     title: "Mobile App Development & Flutter",
+    build: "An app on your own phone",
+    how: "You learn Dart and Flutter, and make a three or four screen app for a real need near you.",
     topics: [
       "Introduction to Dart",
       "Flutter widgets and layouts",
@@ -66,6 +77,8 @@ export const CURRICULUM: Trimester[] = [
   {
     n: "05",
     title: "Computing Fundamentals to Advanced",
+    build: "A network of computers",
+    how: "You learn Linux, repairs, networking and security. Then you put machines together and join them up.",
     topics: [
       "Operating system administration",
       "Computer hardware and maintenance",
@@ -78,6 +91,8 @@ export const CURRICULUM: Trimester[] = [
   {
     n: "06",
     title: "AI & Business Communication",
+    build: "An AI app, shown on demo day",
+    how: "You learn AI tools, business writing and pitching. Then you present your app to parents and guests.",
     topics: [
       "AI tools and APIs in applications",
       "Prompt engineering and AI integration",

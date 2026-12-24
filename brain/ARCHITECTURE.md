@@ -33,3 +33,19 @@ Next.js 16 App Router, React 19, TypeScript, Tailwind 4, Prisma 7 with the `pg` 
 | `src/components/Rhythm.tsx` | The streak and the weekly points chart |
 
 To update Python: change the version in `package.json`, then `PYTHON_BUILD` and `PYTHON_SIZES`. The build stops if they don't match.
+
+## Amendment, 2026-12-24, live classes
+
+`/class/[id]` is a page of its own, outside the dashboard frame. It asks `/api/class/[id]` for everything, about every 3 seconds for staff and 5 for students. `live-rules.ts` reads each request and holds the rules, `live.ts` checks the person and changes the database, and `realtime.ts` talks to Cloudflare Realtime with the keys. Media goes between the browser and Cloudflare, never through this site. A person's place is a row in `live_seats`; each join writes a new `visit`, so an older tab stops speaking for them.
+
+## Amendment, 2026-12-24, the front page scene
+
+`src/components/hill/model.ts` holds the shapes, `scene.ts` draws them with plain WebGL and only while something moves, and `Hill.tsx` shows the still picture first and starts the scene when the page is quiet. No 3D package is used any more.
+
+## Amendment, 2026-12-24, whiteboard, rooms and home pages
+
+`board.ts` reads each drawing step a page sends, and rebuilds the board from the steps in `live_strokes`, so someone who joins late sees the same board. Rooms are a number on `live_seats` (0 is the class itself) and on `live_messages`. `live-rules.ts` holds who hears whom. `word-filter.ts` runs on the server before a message is kept.
+
+The class page is split: `Room.tsx` holds the logic, `Stage.tsx` the picture or the board, `Panels.tsx` people, rooms and chat, `Signal.tsx` the connection check, `rtc.ts` the link to the service.
+
+A table marked as cards (`Table` in `src/components/ui.tsx`) takes each cell's label from its column heading on a phone.

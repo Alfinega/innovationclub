@@ -27,15 +27,15 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
       <div className="mt-8 space-y-4">
         {!staff && (mine?.markedAt ? (
           <Card title="Your result">
-            <p className="font-display text-3xl font-bold text-good">{mine.mark} <span className="text-base font-normal text-ink-faint">of {a.maxMarks}</span></p>
-            {mine.feedback && <p className="mt-3 whitespace-pre-line text-sm text-ink-muted">{mine.feedback}</p>}
-            <details className="mt-4 text-sm"><summary className="cursor-pointer text-ink-faint">What you handed in</summary><p className="mt-2 whitespace-pre-line">{mine.text}</p></details>
+            <p className="text-3xl font-bold text-good">{mine.mark} <span className="font-normal text-ink-faint">of {a.maxMarks}</span></p>
+            {mine.feedback && <p className="mt-3 whitespace-pre-line text-ink-muted">{mine.feedback}</p>}
+            <details className="mt-4"><summary className="cursor-pointer text-ink-faint">What you handed in</summary><p className="mt-2 whitespace-pre-line">{mine.text}</p></details>
           </Card>
         ) : closed ? (
-          <Card title="Handed in"><p className="text-sm text-ink-faint">Your patron will mark it soon.</p><p className="mt-3 whitespace-pre-line text-sm">{mine!.text}</p></Card>
+          <Card title="Handed in"><p className="text-ink-faint">Your patron will mark it soon.</p><p className="mt-3 whitespace-pre-line">{mine!.text}</p></Card>
         ) : (
           <Card title={mine ? "Change your work" : "Hand in your work"}>
-            {a.dueAt < now && <p className="mb-4 text-sm text-bad">The due time has passed. You can still hand in once, and it will show as late.</p>}
+            {a.dueAt < now && <p className="mb-4 text-bad">The due time has passed. You can still hand in once, and it will show as late.</p>}
             <ActionForm action={handIn} submit={mine ? "Save changes" : "Hand in"} keep>
               <input type="hidden" name="assignmentId" value={a.id} />
               <Area label="Your answer" name="text" rows={10} defaultValue={mine?.text} required />
@@ -45,8 +45,8 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
         ))}
         {staff && (a.submissions.length ? a.submissions.map((s) => (
           <Card key={s.id} title={`${s.student.firstName} ${s.student.lastName}`} side={<span className="flex gap-1.5">{s.late && <Badge tone="bad">Late</Badge>}{s.mark !== null ? <Badge tone="good">{s.mark} of {a.maxMarks}</Badge> : <Badge tone="gold">To mark</Badge>}</span>}>
-            <p className="whitespace-pre-line break-words text-sm text-ink-muted">{s.text}</p>
-            {s.link && <p className="mt-2 break-all text-sm"><a href={s.link} target="_blank" rel="noopener noreferrer" className={linkClass}>{s.link}</a></p>}
+            <p className="whitespace-pre-line break-words text-ink-muted">{s.text}</p>
+            {s.link && <p className="mt-2 break-all"><a href={s.link} target="_blank" rel="noopener noreferrer" className={linkClass}>{s.link}</a></p>}
             <div className="mt-4 border-t border-line pt-4">
               <ActionForm action={markWork} submit={s.mark === null ? "Save mark" : "Change mark"} keep>
                 <input type="hidden" name="submissionId" value={s.id} />

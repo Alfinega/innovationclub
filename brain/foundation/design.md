@@ -147,3 +147,15 @@ wasn't invented to match the reference app's look).
 Also independently confirmed by the reference platform: "Patron" is
 genuinely standard terminology for a club-supervising role, not just
 Nashif's or Claude's invention — same word, same concept, different app.
+
+---
+
+## Amendment, 2026-12-24 (C-2026-12-24-10): this file describes the first design
+
+The colours, letters, marquee and Babylon scene above are no longer used. The current ones:
+
+- **Colours:** `src/app/globals.css`. Light first, dark under `.dark` on the page's root. Every text colour reaches 4.5 to 1 on each surface it sits on.
+- **Letters:** Ubuntu Sans for everything, JetBrains Mono for code only.
+- **Signature:** the hill on the front page, `src/components/hill/`. Everything else stays quiet.
+- **Rules:** a page's title is its menu word. Every press target is at least 44 px high. Gold is for points and demo day, blue is for what can be pressed. No label sits above a heading only as decoration.
+- **Prize page:** its address and words never change.

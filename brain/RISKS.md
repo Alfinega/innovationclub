@@ -39,3 +39,31 @@
 |---|---|---|---|
 | R-2026-12-24-16 | JavaScript that fills the memory with big lists can close the browser tab before the 5 second limit. Ordinary endless loops, and lists or text that grow in one, are stopped safely | Low | The browser gives no way to cap a worker's memory. The code is kept and put back with an explanation |
 | R-2026-12-24-17 | The programme promises AI apps in Trimester 6, and only 1 of the 18 lessons is about AI: how to ask well and check the answer. Two quizzes go with it | Medium | Write lessons on using AI in an app before Trimester 6 is taught, or say less on the public pages |
+
+## Amendment, 2026-12-24, live classes
+
+| ID | Risk | Size | What is done about it |
+|---|---|---|---|
+| R-2026-12-24-18 | Live classes have been tested only against a stand-in for the video service, because there are no keys yet. The real service can behave differently, above all the two picture sizes | High until tested | After the keys are in the preview, hold one real class with two phones before going live |
+| R-2026-12-24-19 | Video costs money past the free part: 1,000 GB out a month free, then $0.05 a GB (Cloudflare's prices on 2026-12-20). The free part is shared with EDUCOM if both use one Cloudflare account. One hour with 30 students on the clear picture is about 7.5 GB, on the small one about 2.4 GB | Low now | Students start on the small picture. A class closes by itself one hour after its planned length |
+| R-2026-12-24-20 | Every page in a class checks in every 3 to 5 seconds. Thirty students for 90 minutes make about 34,000 requests, and each one asks the database a few things | Medium | Watch use in Vercel and Neon after the first real classes, and check in less often if it matters |
+| R-2026-12-24-21 | Children write to each other in the chat, and there is no word filter | Medium | Staff can pause it, hide a message and remove a student, and the chat is kept for staff |
+
+## Amendment, 2026-12-24, the new design
+
+| ID | Risk | Size | What is done about it |
+|---|---|---|---|
+| R-2026-12-24-22 | The prize page looks different from the day the application was sent: same address and words, new colours and letters | Low, the owner decides | Told to the owner before going live |
+| R-2026-12-24-23 | The still pictures of the hill are made from the 3D model. If the model changes, they must be made again | Low | Noted here. The six files are `public/hill/1.webp` to `6.webp` |
+
+## Amendment, 2026-12-24, the rest of the class features
+
+| ID | Risk | Size | What is done about it |
+|---|---|---|---|
+| R-2026-12-24-24 | A student who changes the page's code could go on hearing one person for a while after being moved to another room, because the sound already agreed is not cut by the server | Low | Removing a student does cut everything at the service |
+| R-2026-12-24-25 | A message about self-harm in the chat is not brought to anyone's attention | Medium | Staff read the chat in class. An alert needs a named person first, the owner decides |
+| R-2026-12-24-26 | A word filter misses new spellings and other languages | Medium | It is a help, not a guard. Staff can hide a message, pause the chat and remove a student |
+
+R-2026-12-24-21 is reduced: there is a word filter now.
+
+R-2026-12-24-18 is reduced: a class of three has run against Cloudflare itself, V-2026-12-24-10. Real phones and a slow mobile line are still to be tried.

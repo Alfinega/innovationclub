@@ -66,3 +66,58 @@ Earlier changes are in [[changelog/_index]].
 - **Also:** what a student typed is put back if a run closes the tab (`Workspace.tsx`).
 - **Goes live with:** C-2026-12-24-06.
 - **Decision:** D-2026-12-24-26. **Risk:** R-2026-12-24-16. **Checks:** V-2026-12-24-07.
+
+## C-2026-12-24-09: live classes inside the site
+
+- **Asked for by the owner** on 2026-12-24, 16:50 to 16:54 Kampala: "add live sessions to anyone but the student", "use the same service with educom, dont use external links, lets have the live class service, i will insert the keys". Built for a preview. Going live needs a separate yes, and the keys.
+- **Was there already:** staff could plan and edit sessions and take a register, and paste a link to a call in another app.
+- **New files:** `src/lib/live-rules.ts` (the rules, no database), `src/lib/live.ts` (who may do what), `src/lib/realtime.ts` (the video service, server only), `src/app/api/class/[id]/route.ts`, `src/app/class/[id]/` (page, `Room.tsx`, `rtc.ts`), `tests/live.test.ts`, migration `20261224170000_live_classes`. `realtime.ts` and `rtc.ts` are adapted from EDUCOM, the owner's own code.
+- **Changed:** the Sessions pages and actions, Home, the form (the joining link is gone, a "live class" tick is new), `next.config.ts`, `prisma/schema.prisma`, the light green in `globals.css` (it was too pale on a tint).
+- **What staff get:** plan a live class, start it, send camera, microphone and screen, see raised hands, let a student speak, mute or remove them and let them back in, pause the chat, hide a message, end the class, cancel a planned session.
+- **What students get:** "Live now" on Home and Sessions with Join, a notice when it starts, picture and sound with three data settings, a raised hand, chat. They join with nothing sent, and never send video.
+- **Attendance:** when staff end a class, students who were in it for at least half the time are marked present, unless staff had marked them already. Minutes show in the register. Nobody is marked absent by the site.
+- **Database:** five new columns on `club_sessions` and two new tables, `live_seats` and `live_messages`. Nothing dropped. `joinUrl` stays, unused.
+- **Not included, though EDUCOM has them:** whiteboard, breakout rooms, waiting room.
+- **Decisions:** D-2026-12-24-27 to 31. **Risks:** R-2026-12-24-18 to 21. **Checks:** V-2026-12-24-08.
+
+## C-2026-12-24-10: a new design for the whole site
+
+- **Asked for by the owner** on 2026-12-24 at 15:59 Kampala: "make the 3d design at the website front carry sense, infact employ ui and ux sklills and please redesign the interface". Built for a preview. Going live needs a separate yes.
+- **The front page:** the 3D ball is gone. In its place is a hill with six terraces, one for each trimester, and on each terrace stands what students build in it. A student in the club's blue walks up between them. Six buttons, the arrow keys or a drag move the view. `src/components/hill/`.
+- **The look:** daylight colours, dark when the device asks for it or the person chooses it, one family of letters (Ubuntu Sans), text of 16 px and more, buttons 44 px high.
+- **On a phone:** a menu on the public pages, and a tab bar with More on the signed-in ones.
+- **Menus:** the 17 links an admin had in one list are in named groups. A page's title is the word in the menu that leads to it.
+- **Home:** a student sees the next lesson, what is coming up and their climb before any number. Staff see what waits for them first, with "Set work", "Plan a session" and "Add a student" beside it.
+- **Practice:** 114 challenges are grouped by subject and level.
+- **Not changed:** what any feature does, the curriculum, the club's name, the prize page's address and words. The prize page takes the new colours and letters.
+- **Removed packages:** `@babylonjs/core`, Syne, Outfit. **Added:** `@fontsource-variable/ubuntu-sans`.
+- **Decisions:** D-2026-12-24-32 to 36. **Risks:** R-2026-12-24-22, 23. **Checks:** V-2026-12-24-09.
+
+Amendment to C-2026-12-24-09 and 10, 2026-12-24 at 17:53 Kampala: the owner added the keys and said "push straight to production", for live classes and the new design together, and for the rest of EDUCOM's live class features as they are built. `scripts/check-live-keys.ts` is new: the build log says whether the four settings are there and whether Cloudflare accepts them, never a value.
+
+Amendment to C-2026-12-24-09, 2026-12-24: the line "Not included, though EDUCOM has them: whiteboard, breakout rooms, waiting room" no longer holds. They are built, see C-2026-12-24-11.
+
+## C-2026-12-24-11: the rest of EDUCOM's live class features
+
+- **Asked for by the owner** on 2026-12-24 at 17:53 Kampala ("i need all the features that were in the educom live here ... push straight to production") and 17:59 ("release all that at once, not piece by piece").
+- **New for staff:** a whiteboard (pen, eraser, shapes, text, graphs, undo, kept with the class), breakout rooms with sharing out and visiting, a waiting room, open microphones, a class for some classes only, staff meetings students never see, an agenda, starting a class now without planning it.
+- **New for everyone in a class:** full screen, a sound meter, a connection check with details, and a word filter on the chat.
+- **New files:** `src/lib/board.ts`, `src/lib/word-filter.ts`, `src/app/class/[id]/{Board,Stage,Panels,Signal}.tsx`, `look.ts`, `tests/board.test.ts`, migration `20261224190000_class_rooms_and_board`.
+- **Database:** six new columns on `club_sessions`, two on `live_seats`, one on `live_messages`, and a new table `live_strokes`. Nothing dropped.
+- **Mended while testing against Cloudflare itself,** where the stand-in had shown nothing wrong, all in `rtc.ts`: (1) turning the camera off broke the teacher's whole connection, because the browser refuses the service's answer when a camera sent in two sizes is only paused, so nothing could be sent again; what a person sent is now ended for good and sent anew. (2) A picture that came back was put in a place the student's side had closed, and stayed away; that place is now opened again. (3) An offer that gets no answer is taken back.
+- **Not included, with the reason:** joining by a parent for a child (no parent accounts here), a lesson's subject (sessions have none), safeguarding cases and alerts, a switch for a whole school, the app and API addresses, translations.
+- **Not recorded.** EDUCOM's live classes have no recording either.
+- **Decisions:** D-2026-12-24-37 to 40. **Risks:** R-2026-12-24-24 to 26. **Checks:** V-2026-12-24-10.
+
+## C-2026-12-24-12: a home page for each role, and tables that fit a phone
+
+- **Asked for by the owner** on 2026-12-24 at 18:12 Kampala: "think about the ui and ux of the dashdoards too".
+- **Student:** a class that is live comes first, then the next lesson and work due. Work that is late but can still be handed in stays there for 14 days.
+- **Patron:** what waits, the next session with "Start the class" once it may start, then who has been quiet for a week, by name.
+- **Operator:** the same for the school, and each patron with the day they were last here.
+- **Admin:** problems across schools first (no patron, new school names, registrations waiting), schools with problems at the top, totals last. An empty site shows three steps to get going.
+- **Everywhere:** long tables turn into cards on a phone, so no column is hidden. A button at the top of a long list leads to its form. Registrations can be ticked all at once. A link to the form with the school filled in can be copied. A thin line shows that a page is on its way, and a page that fails says what to do.
+- **Presses:** starting today's class 4 before, 2 now. Accepting many registrations: one tick for each before, 3 presses in all now. Seeing whether patrons have signed in: 3 before, none now.
+- **New files:** `src/components/{NavWait,ShareLink,NoSchool,TickAll}.tsx`, `src/app/dashboard/error.tsx`.
+- **Decisions:** D-2026-12-24-41. **Checks:** V-2026-12-24-11.
+- **Also mended:** on a computer, Home opened part of the way down after signing in or by its link. Its parts now sit in one box, and links no longer scroll smoothly between pages (`data-scroll-behavior` on the page). All 61 menu moves of four roles open at the top.

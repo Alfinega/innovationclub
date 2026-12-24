@@ -44,3 +44,24 @@ Amendment, 2026-12-24: T-2026-12-24-14 is done, the owner said both go live.
 |---|---|---|---|
 | T-2026-12-24-17 | Lessons on using AI inside an app, for Trimester 6 | Owner decides, builder writes | Proposed |
 | T-2026-12-24-18 | Live classes inside the site, on Cloudflare Realtime as EDUCOM does | Builder, keys from the owner | Started |
+
+Amendment, 2026-12-24: T-2026-12-24-18 is built and in the preview. It waits for the keys.
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-19 | Add the four live class keys in Vercel, for Preview and Production | Owner | Open |
+| T-2026-12-24-20 | One real class in the preview with two phones, one of them on mobile data | Owner and builder | Waits for T-19 |
+| T-2026-12-24-21 | Say whether live classes go live | Owner | Waits for T-20 |
+
+Amendment, 2026-12-24: T-2026-12-24-16 is built and in a preview.
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-22 | Look at the new design on a phone and a computer, then say whether it goes live | Owner | Open |
+
+Amendment, 2026-12-24 at 17:53 Kampala: T-2026-12-24-19 is done by the owner, and T-2026-12-24-21 and 22 are answered: "push straight to production", all in one release.
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-23 | One real class on the live site with two phones, one of them on mobile data. Takes the place of T-20 | Owner | Open |
+| T-2026-12-24-24 | Say whether a message about self-harm should alert someone, and whom | Owner | Open |

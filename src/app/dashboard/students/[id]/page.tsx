@@ -21,7 +21,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       <div className="grid gap-6 xl:grid-cols-2">
         <div className="space-y-6">
           <Card title="Sign-in">
-            <p className="mb-4 text-sm text-ink-muted">{s.user ? <>Username <span className="font-mono">{s.user.username}</span>. {s.user.passwordHash ? "They have set a password." : "They haven't used their code yet."}</> : "No account yet."}</p>
+            <p className="mb-4 text-ink-muted">{s.user ? <>Username <span className="font-mono">{s.user.username}</span>. {s.user.passwordHash ? "They have set a password." : "They haven't used their code yet."}</> : "No account yet."}</p>
             <ActionForm action={newStudentCode} submit={s.user ? "Make a new code" : "Accept and make a code"} confirm={s.user?.passwordHash ? "Make a new code? They can use it to choose a new password. The old password works until they do." : undefined}>{id}</ActionForm>
             {s.status !== "LEFT" && <div className="mt-5 border-t border-line pt-4"><ActionForm action={markLeft} submit="Mark as left the club" quiet className="" confirm={`Mark ${s.firstName} as left? Their sign-in stops now. Their record stays.`}>{id}</ActionForm></div>}
           </Card>

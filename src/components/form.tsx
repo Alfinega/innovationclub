@@ -2,16 +2,17 @@
 
 import { startTransition, useActionState, useEffect, useRef, type ReactNode } from "react";
 import type { Result } from "@/lib/actions";
+import { buttonClass } from "@/components/ui";
 
 type Action = (prev: Result, data: FormData) => Promise<Result>;
 
 export function Feedback({ state }: { state: Result }) {
   return (
     <div aria-live="polite">
-      {state.error && <p className="rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-sm text-bad">{state.error}</p>}
-      {state.ok && <p className="rounded-lg border border-good/40 bg-good/10 px-3 py-2 text-sm text-good">{state.ok}</p>}
+      {state.error && <p className="rounded-lg border border-bad/40 bg-bad/10 px-3 py-2 text-bad">{state.error}</p>}
+      {state.ok && <p className="rounded-lg border border-good/40 bg-good/10 px-3 py-2 text-good">{state.ok}</p>}
       {state.code && (
-        <div className="mt-2 rounded-lg border border-gold/40 bg-gold/10 p-3 text-sm">
+        <div className="mt-2 rounded-lg border border-gold/40 bg-gold-fill/15 p-3">
           <p className="mb-2 text-ink-muted">Shown once. Give each person their own line: they enter it at /activate and choose a password.</p>
           <ul className="space-y-1 font-mono">
             {state.code.map((c) => <li key={c.username}>{c.username} <span className="text-gold">{c.code}</span></li>)}
@@ -57,7 +58,7 @@ export function ActionForm({
       {children}
       {!empty && <button
         disabled={pending}
-        className={quiet ? "text-xs text-brand-text hover:underline disabled:opacity-50" : "rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-dim disabled:opacity-50"}
+        className={quiet ? "min-h-11 shrink-0 whitespace-nowrap font-medium text-brand-text underline decoration-brand-text/40 underline-offset-4 hover:decoration-current disabled:opacity-60 md:min-h-8" : buttonClass}
       >
         {pending ? "Saving…" : submit}
       </button>}
@@ -66,14 +67,14 @@ export function ActionForm({
   );
 }
 
-const labelClass = "block text-sm text-ink-muted";
+const labelClass = "block font-medium text-ink-muted";
 
 export function Field({ label, hint, ...input }: { label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className={labelClass}>
       {label}{input.required && <span className="text-ink-faint"> *</span>}
       <input {...input} className="field" />
-      {hint && <span className="mt-1 block text-xs text-ink-faint">{hint}</span>}
+      {hint && <span className="mt-1 block text-sm font-normal text-ink-faint">{hint}</span>}
     </label>
   );
 }
@@ -83,7 +84,7 @@ export function Area({ label, hint, ...input }: { label: string; hint?: string }
     <label className={labelClass}>
       {label}{input.required && <span className="text-ink-faint"> *</span>}
       <textarea rows={4} {...input} className="field" />
-      {hint && <span className="mt-1 block text-xs text-ink-faint">{hint}</span>}
+      {hint && <span className="mt-1 block text-sm font-normal text-ink-faint">{hint}</span>}
     </label>
   );
 }
@@ -102,8 +103,8 @@ export function Pick({ label, options, blank, ...input }: { label: string; optio
 
 export function Check({ label, ...input }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="flex items-center gap-2 text-sm text-ink-muted">
-      <input type="checkbox" {...input} className="size-4 accent-brand" /> {label}
+    <label className="flex min-h-11 items-center gap-3 text-ink-muted">
+      <input type="checkbox" {...input} className="size-5 shrink-0 accent-brand" /> {label}
     </label>
   );
 }
@@ -111,7 +112,7 @@ export function Check({ label, ...input }: { label: string } & React.InputHTMLAt
 /** Changes the page address as soon as something is chosen, for school and filter pickers. */
 export function AutoPick(props: { name: string; label: string; value: string; options: [string, string][]; blank?: string }) {
   return (
-    <form method="get" className="text-sm">
+    <form method="get">
       <label className="text-ink-faint">
         {props.label}
         <select name={props.name} defaultValue={props.value} onChange={(e) => e.currentTarget.form?.requestSubmit()} className="field !w-auto ml-2">

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
-import Shell, { type NavItem } from "@/components/Shell";
+import Shell, { type NavGroup, type NavItem } from "@/components/Shell";
 import { endSession, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ROLES } from "@/lib/format";
@@ -10,19 +9,39 @@ import { ROLES } from "@/lib/format";
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s — Innovation Club" }, robots: { index: false } };
 
 const link = (text: NavItem["text"], path = text.toLowerCase().replaceAll(" ", "-")): NavItem => ({ text, href: `/dashboard/${path}` });
-const learn = [link("Lessons"), link("Practice"), link("Leaderboard"), link("Assignments"), link("Sessions"), link("Library")];
-const staff = [link("Students"), ...learn, link("Teams"), link("Fees")];
-const NAV: Record<Role, NavItem[]> = {
-  STUDENT: [...learn, link("My progress", "progress")],
-  PATRON: staff,
-  OPERATOR: [...staff, link("People")],
-  ADMIN: [link("Schools"), link("People"), ...staff, link("Content"), link("Competitions"), link("Gallery"), link("Activity")],
+const home: NavItem = { text: "Home", href: "/dashboard" };
+const you = [link("Notifications"), link("Support"), link("Account")];
+const teaching: NavGroup = { name: "Teaching", items: [link("Assignments"), link("Sessions"), link("Lessons"), link("Practice"), link("Library"), link("Leaderboard")] };
+const school = (...more: NavItem[]): NavGroup => ({ name: "Your school", items: [link("Students"), link("Teams"), link("Fees"), ...more] });
+const staffTabs = [home, link("Students"), link("Assignments"), link("Sessions")];
+
+/** Each role's menu, and the four places its phone tab bar opens. */
+const NAV: Record<Role, { groups: NavGroup[]; tabs: NavItem[] }> = {
+  STUDENT: {
+    groups: [
+      { items: [home] },
+      { name: "Learn", items: [link("Lessons"), link("Practice"), link("Assignments"), link("Sessions"), link("Library")] },
+      { name: "You", items: [link("My progress", "progress"), link("Leaderboard"), ...you] },
+    ],
+    tabs: [home, link("Lessons"), link("Practice"), link("Assignments")],
+  },
+  PATRON: { groups: [{ items: [home] }, school(), teaching, { name: "You", items: you }], tabs: staffTabs },
+  OPERATOR: { groups: [{ items: [home] }, school(link("People")), teaching, { name: "You", items: you }], tabs: staffTabs },
+  ADMIN: {
+    groups: [
+      { items: [home] },
+      { name: "Schools", items: [link("Schools"), link("People"), link("Students"), link("Teams"), link("Fees")] },
+      teaching,
+      { name: "The club", items: [link("Content"), link("Competitions"), link("Gallery"), link("Activity")] },
+      { name: "You", items: you },
+    ],
+    tabs: [home, link("Schools"), link("Students"), link("Content")],
+  },
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const me = await requireUser();
   const unread = await db.notification.count({ where: { userId: me.id, readAt: null } });
-  const light = (await cookies()).get("look")?.value === "light";
 
   async function signOut() {
     "use server";
@@ -30,12 +49,5 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/login");
   }
 
-  const nav: NavItem[] = [
-    { href: "/dashboard", text: "Home" }, ...NAV[me.role], link("Support"), { ...link("Notifications"), count: unread }, link("Account"),
-  ];
-  return (
-    <div id="app" className={`bg-bg text-ink ${light ? "light" : ""}`} suppressHydrationWarning>
-      <Shell name={me.name} role={ROLES[me.role]} school={me.school?.name} nav={nav} signOut={signOut}>{children}</Shell>
-    </div>
-  );
+  return <Shell name={me.name} role={ROLES[me.role]} school={me.school?.name} {...NAV[me.role]} unread={unread} signOut={signOut}>{children}</Shell>;
 }

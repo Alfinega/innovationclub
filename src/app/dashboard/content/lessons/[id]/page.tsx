@@ -14,7 +14,7 @@ export default async function EditLesson({ params }: { params: Promise<{ id: str
   if (!l && id !== "new") notFound();
   return (
     <div className="max-w-3xl">
-      <PageHead label="Content" title={l ? "Edit lesson" : "New lesson"}><Link href="/dashboard/content" className={linkClass}>All lessons</Link>{l && <>, <Link href={`/dashboard/lessons/${l.slug}`} className={linkClass}>see it as a student does</Link></>}</PageHead>
+      <PageHead title={l ? "Edit lesson" : "New lesson"}><Link href="/dashboard/content" className={linkClass}>All lessons</Link>{l && <>, <Link href={`/dashboard/lessons/${l.slug}`} className={linkClass}>see it as a student does</Link></>}</PageHead>
       <ActionForm action={saveLesson} submit="Save lesson" keep>
         {l && <input type="hidden" name="lessonId" value={l.id} />}
         <Field label="Title" name="title" defaultValue={l?.title} required />

@@ -29,7 +29,7 @@ export default function VascularEarthPage() {
   return (
     <>
       <Navbar />
-      <main>
+      <main id="main">
         {/* Hero */}
         <section className="max-w-6xl mx-auto px-6 pt-20">
           <Eyebrow>Makindye Secondary School — Kampala, Uganda</Eyebrow>
@@ -97,7 +97,7 @@ export default function VascularEarthPage() {
           <H2 line1="The Soil" line2="Skeleton System." />
           <div className="space-y-4 mt-10">
             <div className="border border-line bg-surface rounded-xl p-6 sm:p-8">
-              <p className="font-[family-name:var(--font-mono)] text-xs text-brand">The Soil Skeleton</p>
+              <p className="font-[family-name:var(--font-mono)] text-xs text-brand-text">The Soil Skeleton</p>
               <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mt-2">Hexagonal Pipe Grid</h3>
               <p className="text-sm text-ink-faint mt-3 leading-relaxed max-w-3xl">
                 An underground hexagonal grid of carbon-coated pipes distributes water and soluble
@@ -107,7 +107,7 @@ export default function VascularEarthPage() {
               </p>
             </div>
             <div className="border border-line bg-surface rounded-xl p-6 sm:p-8">
-              <p className="font-[family-name:var(--font-mono)] text-xs text-brand">The Soil Skeleton</p>
+              <p className="font-[family-name:var(--font-mono)] text-xs text-brand-text">The Soil Skeleton</p>
               <h3 className="font-[family-name:var(--font-display)] font-bold text-xl mt-2">Adaptive Nerve Probes</h3>
               <p className="text-sm text-ink-faint mt-3 leading-relaxed max-w-3xl">
                 Branch-like probe structures extend from the pipe grid, creating permanent aeration
@@ -171,7 +171,7 @@ export default function VascularEarthPage() {
               ["Y3", "Regional Deployment", "Target Northern Uganda's arid zones where food insecurity is most severe. Collaborate with government agricultural bodies. Publish open-source designs so the system can be replicated anywhere in Sub-Saharan Africa."],
             ].map(([y, t, d]) => (
               <div key={y} className="border border-line bg-surface rounded-xl p-6">
-                <span className="font-[family-name:var(--font-mono)] text-brand text-sm">{y}</span>
+                <span className="font-[family-name:var(--font-mono)] text-brand-text text-sm">{y}</span>
                 <h3 className="font-[family-name:var(--font-display)] font-bold mt-2">{t}</h3>
                 <p className="text-sm text-ink-faint mt-2 leading-relaxed">{d}</p>
               </div>
@@ -238,7 +238,7 @@ export default function VascularEarthPage() {
             href="https://youtu.be/MCD9TIK_GwE"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block mt-8 bg-brand hover:bg-brand-dim transition-colors px-8 py-3.5 rounded-lg font-medium"
+            className="inline-block mt-8 bg-brand text-white hover:bg-brand-dim transition-colors px-8 py-3.5 rounded-lg font-medium"
           >
             Watch the video →
           </a>

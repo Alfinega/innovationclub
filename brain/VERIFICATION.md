@@ -122,3 +122,65 @@ Run on the builder's computer, against a fresh local database, in Chromium.
 | 59 code challenges and 40 STEM questions, Python and JavaScript pages at 390 and 1280 px, the checks of version 2, every page for each role | Browser runs | VERIFIED |
 | Filling the memory with JavaScript | Correction to V-2026-12-24-06: it can close the tab. The typed code comes back after a reload | PARTIALLY VERIFIED |
 | A real phone, Safari, Firefox | | NOT VERIFIED |
+
+## V-2026-12-24-08: live classes
+
+Run on the builder's computer, against a fresh local database, with `next start` so that the live headers apply. Four people in three Chromium processes, with a fake camera, and a stand-in for the video service that passes on real WebRTC media.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | 89 of 89 | VERIFIED |
+| A student's own requests to create, start, end, allow, lower, remove, let back in, pause the chat or hide a message are refused | Direct requests with a student's sign-in | VERIFIED |
+| A student can't send sound before being allowed, nor camera or screen ever, nor a camera called sound | Direct requests with real offers | VERIFIED |
+| Another school's patron, someone signed out, and another website get nothing | 404, 401, 403 | VERIFIED |
+| Plan, start, join from Home and from the waiting page, picture moving and sound heard at the other end | Browser run, 390 and 1280 px, frames counted and sound level measured | VERIFIED |
+| Raise a hand, speak, be heard, be muted; chat, hide, pause; camera off and on; share a screen; sound only | Browser run | VERIFIED |
+| A dropped video link is built again; joining on a second screen stops the first; remove and let back in | Browser run | VERIFIED |
+| End, attendance marks, minutes, kept chat, cancel | Browser run and database rows | VERIFIED |
+| Camera, microphone and screen blocked on other pages and allowed in a class, under the live headers | `Permissions-Policy` in the browser, `getUserMedia`, and a unit test | VERIFIED |
+| Without keys: staff are told live classes are not switched on, can still plan, and can't start one by request | Browser run | VERIFIED |
+| No key in anything a browser received, and browsers talk only to this site | All responses searched | VERIFIED |
+| Accessibility of the new screens, light and dark | axe, WCAG 2.2 AA | VERIFIED |
+| Earlier features: 45 checks of version 2, every page for each role | Browser runs | VERIFIED |
+| The real Cloudflare service, its two picture sizes, TURN on strict networks | Needs the keys | BLOCKED |
+| Real phones, Safari, Firefox, slow mobile data, more than 3 people in a class | | NOT VERIFIED |
+
+## V-2026-12-24-09: the new design, with live classes in it
+
+Run on the builder's computer, against a fresh local database, in Chromium.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | 89 of 89 | VERIFIED |
+| The hill: moves, draws nothing at rest, keys, drag, buttons, and the still picture for weak phones, data saver, slow links, reduced motion, no 3D and a lost picture | Browser run | VERIFIED |
+| Accessibility, light and dark, 390 and 1280 px, 32 pages and four roles | axe, no faults | VERIFIED |
+| Live classes in the new design | The 82 checks of V-2026-12-24-08 | VERIFIED |
+| No club choice, the 45 checks of version 2, every page for each role | Browser runs | VERIFIED |
+| 59 code challenges, 40 STEM questions, Python and JavaScript pages at 390 and 1280 px | Browser runs | VERIFIED |
+| Found and mended: on a phone, pressing Run right after typing did nothing, because the tab bar came back under the finger and took the press | JavaScript run at 390 px, 44 failures before and none after | VERIFIED |
+| Weight of the front page on a phone | 598 KB in all before, 252 KB now, in Chromium at a slowed 4G speed | VERIFIED |
+| A real phone, Safari, Firefox | | NOT VERIFIED |
+
+## V-2026-12-24-10: the rest of the class features
+
+Run on the builder's computer in Chromium with a stand-in for the video service, then in a preview build against Cloudflare itself.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | 97 of 97 | VERIFIED |
+| Everything a class can do, with a patron, an operator, an admin, students and another school's patron, and students sending requests they may not | 90 checks at 390 px and at 1280 px | VERIFIED |
+| Whiteboard, breakout rooms, waiting room, open microphones, staff meetings, class only for some, word filter, sleeping and offline, accessibility of those screens | 94 checks at 390 px and at 1280 px | VERIFIED |
+| Without the keys, a class can be planned and not started | Browser run | VERIFIED |
+| **Against Cloudflare itself**, with the preview's keys: a teacher and two students in three browsers, one student allowed only the TURN relay over TLS on port 443, as on a strict network. Camera, sound both ways, camera off and on, screen shared twice, raise a hand, speak, be muted and speak again, sound only and back, the clear picture, breakout rooms open and closed, a reload, the end | A temporary script in the preview build, taken out again | VERIFIED |
+| Two faults found by that run, see C-2026-12-24-11 | Failed before the fix, passed after | VERIFIED |
+| Real phones, a slow mobile line, more than three people at once, Safari, Firefox | | NOT VERIFIED |
+
+## V-2026-12-24-11: home pages and tables
+
+| Check | How | Result |
+|---|---|---|
+| Each role's main jobs on a phone: what waits is on the first screen, and each job ends where it should | 18 checks, `jobs` run | VERIFIED |
+| No table hides a column at 390 px, on 19 pages | Browser run | VERIFIED |
+| Every page for each role, light and dark, 390 and 1280 px | axe, no faults | VERIFIED |
+| A site with an admin and nothing else | Browser run | VERIFIED |
+| Real people doing their own work with it | | NOT VERIFIED |

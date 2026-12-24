@@ -20,10 +20,8 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@babylonjs/core": "^9.40.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource-variable/outfit": "^5.3.1",
-    "@fontsource-variable/syne": "^5.3.1",
+    "@fontsource-variable/ubuntu-sans": "^5.3.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "lucide-react": "^1.96.0",

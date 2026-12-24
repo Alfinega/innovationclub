@@ -53,7 +53,8 @@ async function main() {
   const mine = students.slice(0, 6);
   const past = await db.clubSession.create({ data: { schoolId: one.id, title: "Building our first pages", startsAt: day(-7), place: "Computer lab" } });
   await db.attendance.createMany({ data: mine.map((s, i) => ({ sessionId: past.id, studentId: s.id, status: (["PRESENT", "PRESENT", "LATE", "PRESENT", "ABSENT", "EXCUSED"] as const)[i] })) });
-  await db.clubSession.create({ data: { schoolId: one.id, title: "Functions and loops workshop", startsAt: day(3), place: "Computer lab", joinUrl: "https://example.com/meeting" } });
+  await db.clubSession.create({ data: { schoolId: one.id, title: "Functions and loops workshop", startsAt: day(3), place: "Computer lab" } });
+  await db.clubSession.create({ data: { schoolId: one.id, title: "Live help with your projects", startsAt: day(1), minutes: 60, online: true } });
   const done = await db.assignment.create({ data: { schoolId: one.id, title: "A page about your school", instructions: "Build one page with a heading, a list, a picture with alt text and a link.", kind: "PROJECT", maxMarks: 50, opensAt: day(-14), dueAt: day(-4) } });
   await db.submission.createMany({ data: mine.slice(0, 4).map((s, i) => ({ assignmentId: done.id, studentId: s.id, text: "Here is my page.", submittedAt: day(-5), ...(i < 2 && { mark: 42 - i * 9, feedback: "Clear headings. Add alt text to the second picture.", markedAt: day(-3) }) })) });
   await db.assignment.create({ data: { schoolId: one.id, title: "Marks calculator", instructions: "Write a function that takes a list of marks and returns the average.", opensAt: day(-1), dueAt: day(6) } });

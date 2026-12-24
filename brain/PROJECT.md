@@ -37,3 +37,5 @@ Amendment, 2026-12-24: Python practice, the streak and the weekly points are liv
 | Area | State |
 |---|---|
 | 34 JavaScript code challenges, 40 STEM questions | Built, on a preview only |
+
+Amendment, 2026-12-24 (C-2026-12-24-09): sessions no longer hold a joining link. A live class runs inside the site. Built, not live yet, waits for the video keys.

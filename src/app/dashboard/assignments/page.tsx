@@ -3,9 +3,10 @@ import Link from "next/link";
 import { isStaff, requireUser, schoolInScope } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { kampalaField, showTime, words } from "@/lib/format";
+import NoSchool from "@/components/NoSchool";
 import SchoolPick from "@/components/SchoolPick";
 import { ActionForm, Area, Field, Pick } from "@/components/form";
-import { Badge, Card, Empty, PageHead, Table, linkClass } from "@/components/ui";
+import { Badge, Card, PageHead, Table, linkClass } from "@/components/ui";
 import { addAssignment } from "./actions";
 
 export const metadata: Metadata = { title: "Assignments" };
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Assignments" };
 export default async function AssignmentsPage({ searchParams }: { searchParams: Promise<{ school?: string }> }) {
   const me = await requireUser();
   const school = await schoolInScope(me, (await searchParams).school);
-  if (!school) return <Empty title="No school to show yet" />;
+  if (!school) return <NoSchool me={me} title="Assignments" />;
   const staff = isStaff(me);
   const now = new Date();
   const list = await db.assignment.findMany({
@@ -25,10 +26,10 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <PageHead label="Assignments" title={staff ? school.name : "Your assignments"} side={<SchoolPick me={me} schoolId={school.id} />}>{staff ? "Set work, then open it to read and mark what students hand in." : "Open one to read it and hand in your work."}</PageHead>
+      <PageHead title="Assignments" add={staff ? "Set work" : undefined} label={staff ? school.name : undefined} side={<SchoolPick me={me} schoolId={school.id} />}>{staff ? "Set work, then open it to read and mark what students hand in." : "Open one to read it and hand in your work."}</PageHead>
       <Table
         head={["Title", "Kind", "Due", staff ? "Handed in" : "Your work"]}
-        empty="No assignments yet"
+        empty={staff ? "You haven't set any work yet" : "No work has been set yet"}
         rows={list.map((a) => {
           const mine = a.submissions[0];
           const unmarked = a.submissions.filter((s) => s.mark === null).length;
@@ -45,7 +46,7 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
         })}
       />
       {staff && (
-        <Card title="Set an assignment" className="mt-8 max-w-2xl">
+        <Card id="new" title="Set an assignment" className="mt-8 max-w-2xl">
           <ActionForm action={addAssignment} submit="Add assignment">
             <input type="hidden" name="schoolId" value={school.id} />
             <Field label="Title" name="title" maxLength={120} required />

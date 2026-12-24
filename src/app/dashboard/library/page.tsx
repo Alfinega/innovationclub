@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ActionForm, Area, Field } from "@/components/form";
-import { Badge, Card, Empty, PageHead, Pills, linkClass } from "@/components/ui";
+import { Badge, Card, Empty, PageHead, Pills, linkClass, secondButtonClass } from "@/components/ui";
 import { addResource, removeResource, toggleSaved } from "./actions";
 
 export const metadata: Metadata = { title: "Library" };
@@ -17,11 +17,11 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const href = (s: string) => `/dashboard/library?${new URLSearchParams({ ...(s && { subject: s }), ...(q && { q }) })}`;
   return (
     <>
-      <PageHead label="Library" title="Books and guides">Free to read online. Each one opens on its own site.</PageHead>
+      <PageHead title="Library">Books and guides, free to read online. Each one opens on its own site.</PageHead>
       <form method="get" role="search" className="mb-5 flex max-w-md items-end gap-2">
         {subject && <input type="hidden" name="subject" value={subject} />}
         <div className="flex-1"><Field label="Search the library" name="q" type="search" defaultValue={q} /></div>
-        <button className="rounded-lg border border-line px-4 py-2 text-sm hover:border-ink-faint">Search</button>
+        <button className={secondButtonClass}>Search</button>
       </form>
       <Pills label="Subject" items={[{ href: href(""), text: "All", on: !subject }, { href: href("saved"), text: "Saved", on: subject === "saved" }, ...subjects.map((s) => ({ href: href(s), text: s, on: subject === s }))]} />
       {list.length ? (
@@ -29,8 +29,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           {list.map((r) => (
             <li key={r.id} className="flex flex-col rounded-xl border border-line bg-surface p-5">
               <div className="flex items-start justify-between gap-3"><a href={r.url} target="_blank" rel="noopener noreferrer" className={`font-medium ${linkClass}`}>{r.title}</a><Badge>{r.category}</Badge></div>
-              {r.author && <p className="mt-1 text-xs text-ink-faint">{r.author}</p>}
-              <p className="mb-3 mt-2 flex-1 text-sm text-ink-muted">{r.summary}</p>
+              {r.author && <p className="mt-1 text-sm text-ink-faint">{r.author}</p>}
+              <p className="mb-3 mt-2 flex-1 text-ink-muted">{r.summary}</p>
               <div className="flex gap-4">
                 <ActionForm action={toggleSaved} submit={r.saved.length ? "Saved, remove" : "Save for later"} quiet className=""><input type="hidden" name="resourceId" value={r.id} /></ActionForm>
                 {me.role === "ADMIN" && <ActionForm action={removeResource} submit="Delete" quiet className="" confirm={`Delete "${r.title}" from the library?`}><input type="hidden" name="resourceId" value={r.id} /></ActionForm>}
