@@ -21,3 +21,10 @@ Neon's pooled endpoint (PgBouncer, transaction mode) is correct — even require
 First attempt tried `datasource.directUrl` (a two-URL split, one for CLI-migrate one for CLI-runtime-within-the-same-config) — that field doesn't exist on this type in Prisma 7.8.0 and failed the build's own type-check. Caught and corrected same day; see `brain/changelog/2026-08-30-migrate-advisory-lock-fix.md`.
 
 **Getting the unpooled string:** Neon dashboard → your project → Connection Details → toggle off "Pooled connection" (or use the Vercel-Neon integration's auto-injected `DATABASE_URL_UNPOOLED` if that's already present in your Vercel env — check there before creating a new one manually, it may already exist).
+
+Amendment, 2026-12-24 (C-2026-12-24-09), live classes. All four are secrets for the server, and the owner adds them in Vercel. Never write a value here.
+
+| Name | What for |
+|---|---|
+| `CF_REALTIME_APP_ID`, `CF_REALTIME_APP_TOKEN` | Cloudflare Realtime app. Without both, live classes can be planned but not started |
+| `CF_TURN_KEY_ID`, `CF_TURN_KEY_TOKEN` | Cloudflare TURN key, for people on strict mobile networks. Without both, some of them may not connect |

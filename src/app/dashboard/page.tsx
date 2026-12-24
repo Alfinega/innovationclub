@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser, type Me } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { showTime, ugx } from "@/lib/format";
+import { isLive } from "@/lib/live-rules";
 import { feeBalance, percent } from "@/lib/rules";
 import { lessonProgress, rhythm, studentRanking } from "@/lib/scores";
 import { Streak, WeeklyPoints } from "@/components/Rhythm";
@@ -13,12 +14,27 @@ export default async function HomePage() {
 }
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400_000);
-const sessionEndsAfterNow = (schoolId: string) => ({ schoolId, startsAt: { gt: new Date(Date.now() - 2 * 3600_000) } });
+const sessionEndsAfterNow = (schoolId: string) => ({ schoolId, cancelledAt: null, endedAt: null, startsAt: { gt: new Date(Date.now() - 2 * 3600_000) } });
+/** The class that is live in this school now, if there is one. */
+async function liveNow(schoolId: string) {
+  const open = await db.clubSession.findMany({ where: { schoolId, startedAt: { gt: daysAgo(1) }, endedAt: null, cancelledAt: null }, orderBy: { startedAt: "desc" } });
+  return open.find((s) => isLive(s));
+}
+
+function LiveNow({ session }: { session: { id: string; title: string } }) {
+  return (
+    <section aria-label="Live now" className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-good/50 bg-good/10 p-5">
+      <div><p className="flex items-center gap-2 text-sm font-medium"><span aria-hidden className="size-2.5 rounded-full bg-good" />Live now</p><h2 className="font-display text-lg font-bold">{session.title}</h2></div>
+      {/* A full page load: only the class page itself may use the camera. */}
+      <a href={`/class/${session.id}`} className={buttonClass}>Join</a>
+    </section>
+  );
+}
 
 async function StudentHome({ me }: { me: Me }) {
   const schoolId = me.schoolId!;
   const now = new Date();
-  const [lessons, ranking, next, due, fees, mineByDay] = await Promise.all([
+  const [lessons, ranking, next, due, fees, mineByDay, live] = await Promise.all([
     lessonProgress(me.id),
     studentRanking({ schoolId }),
     db.clubSession.findFirst({ where: sessionEndsAfterNow(schoolId), orderBy: { startsAt: "asc" } }),
@@ -28,6 +44,7 @@ async function StudentHome({ me }: { me: Me }) {
     }),
     me.student ? db.fee.findMany({ where: { studentId: me.student.id }, include: { payments: true }, orderBy: { dueOn: "asc" } }) : [],
     rhythm(me.id),
+    liveNow(schoolId),
   ]);
   const mine = ranking.find((r) => r.id === me.id);
   const done = lessons.filter((l) => l.done).length;
@@ -37,6 +54,7 @@ async function StudentHome({ me }: { me: Me }) {
   return (
     <>
       <PageHead label={me.school?.name ?? "Student"} title={`Hello, ${me.name.split(" ")[0]}`} />
+      {live && <LiveNow session={live} />}
       <Stats items={[["Points", mine?.points ?? 0], ["Place in your school", mine ? `#${mine.place}` : "None yet"], ["Challenges solved", mine?.solved ?? 0], ["Lessons finished", `${done} of ${lessons.length}`]]} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Next lesson">
@@ -55,8 +73,7 @@ async function StudentHome({ me }: { me: Me }) {
           {next ? (
             <>
               <p className="font-medium">{next.title}</p>
-              <p className="mt-1 text-sm text-ink-faint">{showTime(next.startsAt)}, {next.minutes} minutes{next.place ? `, ${next.place}` : ""}</p>
-              {next.joinUrl && <a href={next.joinUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClass} mt-4`}>Join online</a>}
+              <p className="mt-1 text-sm text-ink-faint">{showTime(next.startsAt)}, {next.minutes} minutes{next.online ? ", live on this site" : next.place ? `, ${next.place}` : ""}</p>
             </>
           ) : <p className="text-sm text-ink-faint">No session is planned yet.</p>}
         </Card>
@@ -79,7 +96,7 @@ async function StaffHome({ me }: { me: Me }) {
   if (!me.schoolId) return <Empty title="Your account has no school yet">Ask the club admin to add you to your school.</Empty>;
   const schoolId = me.schoolId;
   const weekAgo = daysAgo(7);
-  const [active, pending, busy, toMark, open, next, ranking] = await Promise.all([
+  const [active, pending, busy, toMark, open, next, ranking, live] = await Promise.all([
     db.student.count({ where: { schoolId, status: "ACTIVE" } }),
     db.student.count({ where: { schoolId, status: "PENDING" } }),
     db.user.count({ where: { schoolId, role: "STUDENT", OR: [{ attempts: { some: { createdAt: { gt: weekAgo } } } }, { progress: { some: { completedAt: { gt: weekAgo } } } }] } }),
@@ -87,6 +104,7 @@ async function StaffHome({ me }: { me: Me }) {
     db.supportRequest.count({ where: { schoolId, status: "OPEN" } }),
     db.clubSession.findFirst({ where: sessionEndsAfterNow(schoolId), orderBy: { startsAt: "asc" } }),
     studentRanking({ schoolId }),
+    liveNow(schoolId),
   ]);
   const todo: [number, string, string][] = [
     [pending, "new registrations to check", "/dashboard/students?show=PENDING"],
@@ -97,6 +115,7 @@ async function StaffHome({ me }: { me: Me }) {
   return (
     <>
       <PageHead label="Patron" title={me.school!.name} />
+      {live && <LiveNow session={live} />}
       <Stats items={[["Active students", active], ["Learning this week", active ? `${percent(busy, active)}%` : "0%"], ["Points earned", ranking.reduce((s, r) => s + r.points, 0).toLocaleString("en")], ["Waiting for you", waiting.reduce((s, [n]) => s + n, 0)]]} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Waiting for you">

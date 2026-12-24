@@ -33,3 +33,7 @@ Next.js 16 App Router, React 19, TypeScript, Tailwind 4, Prisma 7 with the `pg` 
 | `src/components/Rhythm.tsx` | The streak and the weekly points chart |
 
 To update Python: change the version in `package.json`, then `PYTHON_BUILD` and `PYTHON_SIZES`. The build stops if they don't match.
+
+## Amendment, 2026-12-24, live classes
+
+`/class/[id]` is a page of its own, outside the dashboard frame. It asks `/api/class/[id]` for everything, about every 3 seconds for staff and 5 for students. `live-rules.ts` reads each request and holds the rules, `live.ts` checks the person and changes the database, and `realtime.ts` talks to Cloudflare Realtime with the keys. Media goes between the browser and Cloudflare, never through this site. A person's place is a row in `live_seats`; each join writes a new `visit`, so an older tab stops speaking for them.

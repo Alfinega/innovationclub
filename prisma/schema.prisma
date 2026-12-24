@@ -131,6 +131,8 @@ model User {
   notifications Notification[]
   support       SupportRequest[]
   messages      SupportMessage[]
+  seats         LiveSeat[]
+  liveMessages  LiveMessage[]
   audit         AuditLog[]
 
   @@index([schoolId, role])
@@ -329,11 +331,58 @@ model ClubSession {
   joinUrl      String?
   recordingUrl String?
   createdAt    DateTime @default(now())
+  // joinUrl is no longer asked for or shown: live classes run inside the site. It stays so that older links are not lost.
+  online       Boolean   @default(false)
+  startedAt    DateTime?
+  endedAt      DateTime?
+  cancelledAt  DateTime?
+  chatOn       Boolean   @default(true)
 
   attendance Attendance[]
+  seats      LiveSeat[]
+  chat       LiveMessage[]
 
   @@index([schoolId, startsAt])
   @@map("club_sessions")
+}
+
+/// One person's place in a live class.
+model LiveSeat {
+  sessionId    String
+  session      ClubSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  host         Boolean
+  // Changes each time the person joins, so an older tab or phone stops speaking for them.
+  visit        String
+  canSpeak     Boolean     @default(false)
+  handUpAt     DateTime?
+  joinedAt     DateTime    @default(now())
+  lastSeenAt   DateTime    @default(now())
+  leftAt       DateTime?
+  removedAt    DateTime?
+  secondsIn    Int         @default(0)
+  // The video service's name for this person's connection, and what they are sending on it.
+  rtcSessionId String?
+  tracks       Json        @default("[]")
+  health       Json?
+
+  @@id([sessionId, userId])
+  @@map("live_seats")
+}
+
+model LiveMessage {
+  id        Int         @id @default(autoincrement())
+  sessionId String
+  session   ClubSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime    @default(now())
+  hiddenAt  DateTime?
+
+  @@index([sessionId, id])
+  @@map("live_messages")
 }
 
 model Attendance {

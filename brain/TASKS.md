@@ -44,3 +44,11 @@ Amendment, 2026-12-24: T-2026-12-24-14 is done, the owner said both go live.
 |---|---|---|---|
 | T-2026-12-24-17 | Lessons on using AI inside an app, for Trimester 6 | Owner decides, builder writes | Proposed |
 | T-2026-12-24-18 | Live classes inside the site, on Cloudflare Realtime as EDUCOM does | Builder, keys from the owner | Started |
+
+Amendment, 2026-12-24: T-2026-12-24-18 is built and in the preview. It waits for the keys.
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-19 | Add the four live class keys in Vercel, for Preview and Production | Owner | Open |
+| T-2026-12-24-20 | One real class in the preview with two phones, one of them on mobile data | Owner and builder | Waits for T-19 |
+| T-2026-12-24-21 | Say whether live classes go live | Owner | Waits for T-20 |

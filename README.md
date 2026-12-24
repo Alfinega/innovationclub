@@ -40,6 +40,8 @@ npm run typecheck && npm run lint && npm test && npm run build
 | `DATABASE_URL` | Pooled address the app uses |
 | `DATABASE_URL_UNPOOLED` | Direct address for migrations, set by Neon for each environment |
 | `DIRECT_DATABASE_URL` | The live database's direct address. A preview compares itself with this and never migrates the live one |
+| `CF_REALTIME_APP_ID`, `CF_REALTIME_APP_TOKEN` | Live classes, from Cloudflare Realtime. Without them, classes can be planned but not started |
+| `CF_TURN_KEY_ID`, `CF_TURN_KEY_TOKEN` | Helps people on strict mobile networks join a live class |
 
 There is no sign-in secret to set: sessions are kept in the database.
 

@@ -66,3 +66,16 @@ Earlier changes are in [[changelog/_index]].
 - **Also:** what a student typed is put back if a run closes the tab (`Workspace.tsx`).
 - **Goes live with:** C-2026-12-24-06.
 - **Decision:** D-2026-12-24-26. **Risk:** R-2026-12-24-16. **Checks:** V-2026-12-24-07.
+
+## C-2026-12-24-09: live classes inside the site
+
+- **Asked for by the owner** on 2026-12-24, 16:50 to 16:54 Kampala: "add live sessions to anyone but the student", "use the same service with educom, dont use external links, lets have the live class service, i will insert the keys". Built for a preview. Going live needs a separate yes, and the keys.
+- **Was there already:** staff could plan and edit sessions and take a register, and paste a link to a call in another app.
+- **New files:** `src/lib/live-rules.ts` (the rules, no database), `src/lib/live.ts` (who may do what), `src/lib/realtime.ts` (the video service, server only), `src/app/api/class/[id]/route.ts`, `src/app/class/[id]/` (page, `Room.tsx`, `rtc.ts`), `tests/live.test.ts`, migration `20261224170000_live_classes`. `realtime.ts` and `rtc.ts` are adapted from EDUCOM, the owner's own code.
+- **Changed:** the Sessions pages and actions, Home, the form (the joining link is gone, a "live class" tick is new), `next.config.ts`, `prisma/schema.prisma`, the light green in `globals.css` (it was too pale on a tint).
+- **What staff get:** plan a live class, start it, send camera, microphone and screen, see raised hands, let a student speak, mute or remove them and let them back in, pause the chat, hide a message, end the class, cancel a planned session.
+- **What students get:** "Live now" on Home and Sessions with Join, a notice when it starts, picture and sound with three data settings, a raised hand, chat. They join with nothing sent, and never send video.
+- **Attendance:** when staff end a class, students who were in it for at least half the time are marked present, unless staff had marked them already. Minutes show in the register. Nobody is marked absent by the site.
+- **Database:** five new columns on `club_sessions` and two new tables, `live_seats` and `live_messages`. Nothing dropped. `joinUrl` stays, unused.
+- **Not included, though EDUCOM has them:** whiteboard, breakout rooms, waiting room.
+- **Decisions:** D-2026-12-24-27 to 31. **Risks:** R-2026-12-24-18 to 21. **Checks:** V-2026-12-24-08.

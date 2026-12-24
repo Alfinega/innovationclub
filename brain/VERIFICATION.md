@@ -122,3 +122,25 @@ Run on the builder's computer, against a fresh local database, in Chromium.
 | 59 code challenges and 40 STEM questions, Python and JavaScript pages at 390 and 1280 px, the checks of version 2, every page for each role | Browser runs | VERIFIED |
 | Filling the memory with JavaScript | Correction to V-2026-12-24-06: it can close the tab. The typed code comes back after a reload | PARTIALLY VERIFIED |
 | A real phone, Safari, Firefox | | NOT VERIFIED |
+
+## V-2026-12-24-08: live classes
+
+Run on the builder's computer, against a fresh local database, with `next start` so that the live headers apply. Four people in three Chromium processes, with a fake camera, and a stand-in for the video service that passes on real WebRTC media.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | 89 of 89 | VERIFIED |
+| A student's own requests to create, start, end, allow, lower, remove, let back in, pause the chat or hide a message are refused | Direct requests with a student's sign-in | VERIFIED |
+| A student can't send sound before being allowed, nor camera or screen ever, nor a camera called sound | Direct requests with real offers | VERIFIED |
+| Another school's patron, someone signed out, and another website get nothing | 404, 401, 403 | VERIFIED |
+| Plan, start, join from Home and from the waiting page, picture moving and sound heard at the other end | Browser run, 390 and 1280 px, frames counted and sound level measured | VERIFIED |
+| Raise a hand, speak, be heard, be muted; chat, hide, pause; camera off and on; share a screen; sound only | Browser run | VERIFIED |
+| A dropped video link is built again; joining on a second screen stops the first; remove and let back in | Browser run | VERIFIED |
+| End, attendance marks, minutes, kept chat, cancel | Browser run and database rows | VERIFIED |
+| Camera, microphone and screen blocked on other pages and allowed in a class, under the live headers | `Permissions-Policy` in the browser, `getUserMedia`, and a unit test | VERIFIED |
+| Without keys: staff are told live classes are not switched on, can still plan, and can't start one by request | Browser run | VERIFIED |
+| No key in anything a browser received, and browsers talk only to this site | All responses searched | VERIFIED |
+| Accessibility of the new screens, light and dark | axe, WCAG 2.2 AA | VERIFIED |
+| Earlier features: 45 checks of version 2, every page for each role | Browser runs | VERIFIED |
+| The real Cloudflare service, its two picture sizes, TURN on strict networks | Needs the keys | BLOCKED |
+| Real phones, Safari, Firefox, slow mobile data, more than 3 people in a class | | NOT VERIFIED |

@@ -50,3 +50,13 @@
 | ID | Decision | Why |
 |---|---|---|
 | D-2026-12-24-26 | There is one club, Innovation Club, and AI is part of its lessons. No form offers "AI Club". The columns `innovation` and `ai` stay in the database, unused | The owner's words. Dropping columns would lose what earlier students answered |
+
+## Amendment, 2026-12-24, live classes
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-27 | Live classes run inside the site on Cloudflare Realtime, as EDUCOM's do. No links to calls in other apps | The owner's words. One place to join, and the club decides who is in the room |
+| D-2026-12-24-28 | Every request goes through one address, `/api/class/[id]`, which checks the person, their school and their seat each time. The page is never trusted, and what an offer carries is read from the offer itself | A hidden button protects nothing |
+| D-2026-12-24-29 | Students never send video, and send sound only while staff allow it. They see each other as a first name and one initial | They are children. There is no private picture or call between them |
+| D-2026-12-24-30 | Picture and sound are not recorded. Chat is kept with the session, and staff can read it afterwards, hidden messages too | Someone must be able to look into a complaint |
+| D-2026-12-24-31 | Only `/class/...` may use the camera, the microphone or the screen. Links to it load the page afresh, because a browser keeps the rights of the page it first opened | Every other page stays locked, as before |
