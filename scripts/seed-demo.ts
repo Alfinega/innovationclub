@@ -41,7 +41,7 @@ async function main() {
     const school = i < 6 ? one : two;
     const [firstName, lastName] = name.split(" ");
     const u = await user(name.toLowerCase().replace(" ", "."), name, "STUDENT", school.id);
-    students.push(await db.student.create({ data: { firstName, lastName, className: `Senior ${1 + (i % 4)}`, schoolId: school.id, userId: u.id, status: "ACTIVE", ai: i % 3 === 0 } }));
+    students.push(await db.student.create({ data: { firstName, lastName, className: `Senior ${1 + (i % 4)}`, schoolId: school.id, userId: u.id, status: "ACTIVE" } }));
     await db.lessonProgress.createMany({ data: lessons.slice(0, 9 - i).map((l) => ({ userId: u.id, lessonId: l.id })) });
     await db.solve.createMany({ data: challenges.slice(i, i + 9 - i).map((c, n) => ({ userId: u.id, challengeId: c.id, points: pointsFor(c.difficulty, c.kind, 0), solvedAt: day(-n * 3 - i) })) });
   }

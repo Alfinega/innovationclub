@@ -108,3 +108,17 @@ Run on the builder's computer, against a fresh local database, in Chromium.
 | Filters: JavaScript 35, Python 28, STEM 40 | Browser run | VERIFIED |
 | Python page, the 45 checks of version 2, every page for each role at two widths | Browser runs | VERIFIED |
 | Error wording in Safari and Firefox, a real phone | | NOT VERIFIED |
+
+## V-2026-12-24-07: one club, and the release checks for JavaScript and STEM
+
+Run on the builder's computer, against a fresh local database, in Chromium.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | 82 of 82 | VERIFIED |
+| No form or table shows the choice: register, students, registrations, a student's page | Browser run | VERIFIED |
+| A full registration: form, patron accepts, one-time code, first sign-in. The student is in Innovation Club | Browser run and the database row | VERIFIED |
+| An `ai` field added to the form by hand is ignored, and editing keeps an older stored value | Browser run and the database row | VERIFIED |
+| 59 code challenges and 40 STEM questions, Python and JavaScript pages at 390 and 1280 px, the checks of version 2, every page for each role | Browser runs | VERIFIED |
+| Filling the memory with JavaScript | Correction to V-2026-12-24-06: it can close the tab. The typed code comes back after a reload | PARTIALLY VERIFIED |
+| A real phone, Safari, Firefox | | NOT VERIFIED |

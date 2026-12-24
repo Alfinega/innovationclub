@@ -41,7 +41,20 @@ export default function Workspace({
     if (python) pythonIsHere().then((here) => (here ? warmPython() : setFirstTime(true)));
   }, [python]);
 
+  // Code that fills the memory can take the whole tab down with it. What was typed is kept until the run ends, and put back after a crash.
+  const kept = `code-${id}`;
+  useEffect(() => {
+    const lost = sessionStorage.getItem(kept);
+    if (lost === null) return;
+    sessionStorage.removeItem(kept);
+    Promise.resolve().then(() => {
+      setCode(lost);
+      setVerdict({ error: "Your last run stopped this page, most often by filling the memory. Your code is back. Look for a list that grows too big." });
+    });
+  }, [kept]);
+
   const attempt = async (send: boolean) => {
+    if (!options) sessionStorage.setItem(kept, code);
     setBusy(true);
     setVerdict(undefined);
     try {
@@ -55,6 +68,7 @@ export default function Workspace({
     } catch {
       setVerdict({ error: "We couldn't reach the club just now. Your answer is still here, so try again in a moment." });
     } finally {
+      sessionStorage.removeItem(kept);
       setArrived(undefined);
       setBusy(false);
     }

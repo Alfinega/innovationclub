@@ -44,3 +44,9 @@
 | D-2026-12-24-23 | STEM is a subject of its own in the database, and its questions are single multiple-choice quizzes with the topic in the title | It uses the question type that exists. A quiz with many questions and one score is still only a suggestion |
 | D-2026-12-24-24 | Every STEM answer is worked out a second time, without the answer key, and the test suite holds that second working | A wrong key teaches something wrong |
 | D-2026-12-24-25 | JavaScript code is loaded as a script of its own, and starts afresh for every case | It is the way to get true line numbers in every browser, and nothing is left over from one case to the next |
+
+## Amendment, 2026-12-24, one club
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-26 | There is one club, Innovation Club, and AI is part of its lessons. No form offers "AI Club". The columns `innovation` and `ai` stay in the database, unused | The owner's words. Dropping columns would lose what earlier students answered |

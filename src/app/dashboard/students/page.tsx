@@ -59,9 +59,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             <div className="flex-1"><Field label="Find by name, class or username" name="q" type="search" defaultValue={search} /></div>
             <button className="rounded-lg border border-line px-4 py-2 text-sm hover:border-ink-faint">Find</button>
           </form>
-          <Table head={["Name", "Class", "Username", "Clubs", "Last sign-in"]} empty={search ? "Nobody matches" : "No students here yet"} rows={list.map((s) => ({
+          <Table head={["Name", "Class", "Username", "Last sign-in"]} empty={search ? "Nobody matches" : "No students here yet"} rows={list.map((s) => ({
             key: s.id,
-            cells: [name(s), `${s.className}${s.stream ? `, ${s.stream}` : ""}`, <span key="u" className="font-mono text-xs">{s.user?.username ?? "None"}</span>, <span key="c" className="flex gap-1">{s.innovation && <Badge tone="brand">Innovation</Badge>}{s.ai && <Badge tone="gold">AI</Badge>}</span>, s.user?.lastLoginAt ? showDay(s.user.lastLoginAt) : <Badge key="l">{s.user?.passwordHash ? "Never" : "Code not used"}</Badge>],
+            cells: [name(s), `${s.className}${s.stream ? `, ${s.stream}` : ""}`, <span key="u" className="font-mono text-xs">{s.user?.username ?? "None"}</span>, s.user?.lastLoginAt ? showDay(s.user.lastLoginAt) : <Badge key="l">{s.user?.passwordHash ? "Never" : "Code not used"}</Badge>],
           }))} />
         </>
       )}

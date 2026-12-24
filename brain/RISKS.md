@@ -32,3 +32,10 @@
 |---|---|---|---|
 | R-2026-12-24-14 | For up to a minute during the release, the older version runs while STEM questions already exist, and it can't read them. Going back to it later has the same problem | Low now, no students yet | Release at a quiet time. To go back, first delete the STEM questions |
 | R-2026-12-24-15 | STEM questions follow general secondary science, and no teacher has compared them with the national syllabus | Medium | The owner or a science teacher reads them. An admin can edit or hide each one |
+
+## Amendment, 2026-12-24, one club and the release of JavaScript
+
+| ID | Risk | Size | What is done about it |
+|---|---|---|---|
+| R-2026-12-24-16 | JavaScript that fills the memory with big lists can close the browser tab before the 5 second limit. Ordinary endless loops, and lists or text that grow in one, are stopped safely | Low | The browser gives no way to cap a worker's memory. The code is kept and put back with an explanation |
+| R-2026-12-24-17 | The programme promises AI apps in Trimester 6, and only 1 of the 18 lessons is about AI: how to ask well and check the answer. Two quizzes go with it | Medium | Write lessons on using AI in an app before Trimester 6 is taught, or say less on the public pages |

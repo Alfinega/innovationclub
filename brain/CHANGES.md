@@ -57,3 +57,12 @@ Earlier changes are in [[changelog/_index]].
 ## C-2026-12-24-07: an admin account reset on the live site
 
 - **Asked for by the owner** on 2026-12-24 at 15:57 Kampala ("Reset it"). One account got a new one-time code, its earlier code stopped working, and no other account changed. It is in the activity log. The code went to the owner only.
+
+## C-2026-12-24-08: one club, no choice on forms, and JavaScript and STEM go live
+
+- **Asked for by the owner** on 2026-12-24 at 16:34 Kampala: "both now, but remove the selection for ai club and innovation club from all forms because, its the innovation club that intergrates ai into the lessons".
+- **Changed:** the registration form and its action, the form a patron uses to add or edit a student, the students table (its Clubs column is gone), and the invented people for previews. New students belong to Innovation Club without being asked.
+- **Kept:** the two old columns and every value in them. Nothing reads them any more, and editing a student leaves them alone.
+- **Also:** what a student typed is put back if a run closes the tab (`Workspace.tsx`).
+- **Goes live with:** C-2026-12-24-06.
+- **Decision:** D-2026-12-24-26. **Risk:** R-2026-12-24-16. **Checks:** V-2026-12-24-07.
