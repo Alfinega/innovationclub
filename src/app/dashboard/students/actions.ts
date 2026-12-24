@@ -35,7 +35,6 @@ export async function addStudent(_: Result, data: FormData) {
   return act(STAFF, data, async (me, f) => {
     const school = await db.school.findUnique({ where: { id: f.text("schoolId", "School") } });
     if (!school || !mayUseSchool(me, school.id)) throw new Problem("That isn't your school.");
-    if (!school.approvedAt) throw new Problem("The club admin has to approve this school first.");
     const student = await db.student.create({ data: { ...details(f), schoolId: school.id } });
     const code = await openAccount(me, student);
     revalidatePath("/dashboard", "layout");
@@ -62,7 +61,6 @@ export async function acceptStudents(_: Result, data: FormData) {
     const code = [];
     for (const id of ids) {
       const s = await own(me, id);
-      if (!s.school.approvedAt) throw new Problem("The club admin has to approve this school first.");
       if (s.status === "PENDING") code.push(await openAccount(me, s));
     }
     revalidatePath("/dashboard", "layout");
@@ -73,7 +71,6 @@ export async function acceptStudents(_: Result, data: FormData) {
 export async function newStudentCode(_: Result, data: FormData) {
   return act(STAFF, data, async (me, f) => {
     const s = await own(me, f.text("studentId", "Student"));
-    if (!s.school.approvedAt) throw new Problem("The club admin has to approve this school first.");
     const code = await openAccount(me, s);
     revalidatePath("/dashboard/students", "layout");
     return { ok: "New code ready.", code: [code] };

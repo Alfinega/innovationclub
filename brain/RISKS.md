@@ -9,3 +9,9 @@
 | R-2026-12-24-05 | Nothing is sent by email or text, so a forgotten password needs the patron | Low | The patron makes a new code in one tap |
 | R-2026-12-24-06 | Student records are personal data about children | High | Roles are checked on every page and action, names are shortened for other students, sensitive steps are logged. The owner should decide how long to keep records of students who leave |
 | R-2026-12-24-07 | Starter lessons were written by an AI assistant and not yet read by a teacher | Medium | An admin can edit or hide each one |
+
+## Amendment, 2026-12-24
+
+| ID | Risk | Size | What is done about it |
+|---|---|---|---|
+| R-2026-12-24-08 | Anyone can create a school name through the public form, and it then shows in the form's list | Medium, accepted by the owner on 2026-08-30 | Admins get a notice and can merge or rename it |

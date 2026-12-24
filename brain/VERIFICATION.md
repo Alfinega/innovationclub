@@ -20,3 +20,13 @@ All on a local Postgres 16 with invented people.
 | Real phones, screen reader, slow connection, many users at once | | NOT VERIFIED |
 | Preview on Vercel | | NOT VERIFIED when this was written, see amendments below |
 | Live site on this version | | NOT VERIFIED, not swapped |
+
+## V-2026-12-24-02: checks for C-2026-12-24-02, and the first preview
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, 22 tests, build | `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` | VERIFIED |
+| Main tasks in a browser, now with an unchecked school and a merge | Browser run on a fresh database, 45 checks, 45 passed | VERIFIED |
+| Every page again as admin, patron and student, two widths | Browser run | VERIFIED |
+| Neon makes a separate database for each preview | A branch `preview/rebuild/fresh-start` appeared, and the build changed only that one | VERIFIED |
+| The first commit builds on Vercel | Deployment for commit `049cb6c` is ready | VERIFIED |

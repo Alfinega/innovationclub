@@ -21,7 +21,7 @@ export async function addPerson(_: Result, data: FormData) {
   return act(WHO, data, async (me, f) => {
     const role = me.role === "ADMIN" ? f.one("role", "a role", ["PATRON", "OPERATOR", "ADMIN"] as const) : "PATRON";
     const schoolId = role === "ADMIN" ? null : me.role === "ADMIN" ? f.text("schoolId", "A school for this role") : me.schoolId;
-    if (schoolId && !(await db.school.findFirst({ where: { id: schoolId, approvedAt: { not: null } } }))) throw new Problem("Choose an approved school.");
+    if (schoolId && !(await db.school.findUnique({ where: { id: schoolId } }))) throw new Problem("Choose a school from the list.");
     const name = f.text("name", "Name", 120, 3);
     const email = f.opt("email", 120)?.toLowerCase() ?? null;
     const { code, data: invite } = freshInvite();

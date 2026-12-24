@@ -13,3 +13,14 @@
 | D-2026-12-24-09 | Fees and payments are never deleted. A mistake is cancelled and stays visible | Money records must be able to explain themselves |
 | D-2026-12-24-10 | Students see each other as a first name and one initial | They are mostly under 18 |
 | D-2026-12-24-11 | A preview may only migrate a database that is known not to be live | Earlier, previews shared the live database settings |
+
+## Amendments, 2026-12-24
+
+**D-2026-12-24-06 is withdrawn, replaced by D-2026-12-24-12.** It added an approval step for new schools and so went against the owner's decision of 2026-08-30 ([[changelog/2026-08-30-register-school-field]]): open registration is fine for now. The builder found that record only after the first push. It was corrected the same day, before anyone used it.
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-12 | A school typed into the public form joins at once. Admins see the new name and can confirm it or move its students to the right school. Nothing waits on that | Keeps the owner's decision of 2026-08-30, and gives a way to tidy up names typed twice |
+| D-2026-12-24-13 | Practice and a leaderboard are now built | On 2026-07-08 they were declined until "a real scoring source is defined". There is one now: 23 challenges judged against stored answers. The owner's request of 2026-12-24 asked for what the portals have |
+| D-2026-12-24-14 | A preview gets the invented demo people, with no password set | It lets the owner try each role without touching real records |
+| D-2026-12-24-15 | The 3D hero stays, now on `@babylonjs/core` directly | It is the core of the look. One package fewer to keep in step with React |

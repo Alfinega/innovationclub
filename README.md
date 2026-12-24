@@ -15,7 +15,7 @@ Read [brain/README.md](brain/README.md) before changing anything. It holds the d
 
 ## Run it on your computer
 
-You need Node.js 22 or later and Postgres.
+You need Node.js 24 and Postgres.
 
 ```bash
 npm install

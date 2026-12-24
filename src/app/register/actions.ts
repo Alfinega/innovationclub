@@ -47,7 +47,7 @@ export async function register(_: Result, data: FormData): Promise<Result> {
         },
       });
       const staff = await db.user.findMany({
-        where: { active: true, OR: [{ schoolId: school.id, role: { in: ["PATRON", "OPERATOR"] } }, ...(school.approvedAt ? [] : [{ role: "ADMIN" as const }])] },
+        where: { active: true, OR: [{ schoolId: school.id, role: { in: ["PATRON", "OPERATOR"] } }, ...(school.checkedAt ? [] : [{ role: "ADMIN" as const }])] },
         select: { id: true },
       });
       await notify(staff.map((s) => s.id), "A new student has registered", "/dashboard/students?show=PENDING");

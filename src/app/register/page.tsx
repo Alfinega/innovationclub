@@ -15,7 +15,7 @@ const pairs = (list: string[]): [string, string][] => list.map((x) => [x, x]);
 
 export default async function RegisterPage() {
   const schools = await db.school
-    .findMany({ where: { approvedAt: { not: null } }, select: { id: true, name: true }, orderBy: { name: "asc" } })
+    .findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } })
     .catch(() => []);
   return (
     <>

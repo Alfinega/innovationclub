@@ -13,7 +13,7 @@ export default async function PeoplePage() {
   const admin = me.role === "ADMIN";
   const [people, schools] = await Promise.all([
     db.user.findMany({ where: admin ? { role: { not: "STUDENT" } } : { role: "PATRON", schoolId: me.schoolId ?? "" }, include: { school: { select: { name: true } } }, orderBy: [{ active: "desc" }, { role: "asc" }, { name: "asc" }] }),
-    admin ? db.school.findMany({ where: { approvedAt: { not: null } }, orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
+    admin ? db.school.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }) : [],
   ]);
   return (
     <>

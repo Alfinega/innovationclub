@@ -14,6 +14,7 @@ if (!process.env.DATABASE_URL) {
 if (mayMigrate()) {
   run("prisma", "migrate", "deploy");
   run("tsx", "scripts/seed-content.ts");
+  if (process.env.VERCEL_ENV === "preview") run("tsx", "scripts/seed-demo.ts");
 } else {
   console.warn("[build] This preview has no database of its own, so migrations and starter lessons are skipped. Pages that need data will show an error.");
 }

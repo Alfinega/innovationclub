@@ -87,8 +87,8 @@ model School {
   name       String
   slug       String    @unique
   district   String?
-  // A school typed into the public form waits here until an admin approves it.
-  approvedAt DateTime?
+  // Anyone may add a school by registering. Null means no admin has looked at the name yet; it blocks nothing.
+  checkedAt  DateTime?
   createdAt  DateTime  @default(now())
 
   users       User[]

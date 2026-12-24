@@ -12,3 +12,9 @@ Earlier changes are in [[changelog/_index]].
 - **Removed:** Auth.js, bcrypt, the BREAK_GLASS role.
 - **Decisions:** D-2026-12-24-01 to 11. **Risks:** R-2026-12-24-01 to 07. **Checks:** V-2026-12-24-01.
 - **Not done:** the live site still runs the first version. See [[TASKS]].
+
+## C-2026-12-24-02: open school registration, demo people in previews
+
+- **Why:** see D-2026-12-24-12 and 14.
+- **Files:** `prisma/schema.prisma`, migration `20261224105500_open_school_registration` (renames `approvedAt` to `checkedAt`), the register, schools, students, people and gallery pages and actions, `src/lib/auth.ts`, `scripts/seed-demo.ts`, `scripts/build.ts`, `package.json` (Node.js 24, as set in Vercel).
+- **Checks:** V-2026-12-24-02.

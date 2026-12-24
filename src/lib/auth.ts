@@ -56,7 +56,7 @@ export async function schoolInScope(me: Me, picked?: string) {
   if (me.role !== "ADMIN") return me.school;
   return picked
     ? db.school.findUnique({ where: { id: picked } })
-    : db.school.findFirst({ where: { approvedAt: { not: null } }, orderBy: { name: "asc" } });
+    : db.school.findFirst({ orderBy: { name: "asc" } });
 }
 
 /** Refuses a record of another school, whatever id a form sends. */

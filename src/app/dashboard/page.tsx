@@ -113,8 +113,8 @@ async function StaffHome({ me }: { me: Me }) {
 
 async function AdminHome() {
   const [schools, waiting, students, lessons, challenges, open] = await Promise.all([
-    db.school.findMany({ where: { approvedAt: { not: null } }, orderBy: { name: "asc" }, include: { _count: { select: { students: { where: { status: "ACTIVE" } }, users: { where: { role: "PATRON", active: true } } } } } }),
-    db.school.count({ where: { approvedAt: null } }),
+    db.school.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { students: { where: { status: "ACTIVE" } }, users: { where: { role: "PATRON", active: true } } } } } }),
+    db.school.count({ where: { checkedAt: null } }),
     db.student.count({ where: { status: "ACTIVE" } }),
     db.lesson.count({ where: { published: true } }),
     db.challenge.count({ where: { published: true } }),

@@ -11,7 +11,7 @@ export default async function GalleryPage() {
   await requireUser("ADMIN");
   const [projects, schools] = await Promise.all([
     db.galleryProject.findMany({ orderBy: { createdAt: "desc" }, include: { school: { select: { name: true } } } }),
-    db.school.findMany({ where: { approvedAt: { not: null } }, orderBy: { name: "asc" } }),
+    db.school.findMany({ orderBy: { name: "asc" } }),
   ]);
   return (
     <>

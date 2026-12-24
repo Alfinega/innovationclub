@@ -1,17 +1,21 @@
 import { db } from "../src/lib/db";
 import { hashPassword } from "../src/lib/secrets";
+import { mayMigrate } from "../src/lib/database-url";
 import { pointsFor } from "../src/lib/rules";
 import { seedContent } from "./seed-content";
 
 // Invented people and schools, for trying the app out. Nobody here is real.
-// npm run db:demo      needs DEMO_PASSWORD, and an empty database on this computer.
+// npm run db:demo      on an empty database on this computer, with DEMO_PASSWORD set.
+// A preview build runs it too, on the preview's own database. There, no password is set:
+// each demo account waits for a one-time code, like any other new account.
 const host = new URL(process.env.DATABASE_URL ?? "postgresql://none").hostname;
-if (!["localhost", "127.0.0.1"].includes(host) && process.env.DEMO_DATABASE_HOST !== host) {
-  console.error(`Refused: ${host} is not on this computer. Set DEMO_DATABASE_HOST=${host} only if it is a throwaway copy.`);
+const preview = process.env.VERCEL_ENV === "preview" && mayMigrate();
+if (!preview && !["localhost", "127.0.0.1"].includes(host)) {
+  console.error("Refused: that database is not on this computer.");
   process.exit(1);
 }
-const password = process.env.DEMO_PASSWORD;
-if (!password || password.length < 10) {
+const password = preview ? undefined : process.env.DEMO_PASSWORD;
+if (!preview && (!password || password.length < 10)) {
   console.error("Set DEMO_PASSWORD to at least 10 characters. Every demo account uses it.");
   process.exit(1);
 }
@@ -20,11 +24,11 @@ const day = (n: number, hour = 13) => { const d = new Date(Date.now() + n * 8640
 const NAMES = ["Amina Demo", "Brian Sample", "Carol Example", "David Trial", "Esther Mock", "Farouk Test", "Grace Pretend", "Henry Madeup"];
 
 async function main() {
-  if (await db.user.count()) throw new Error("This database already has accounts, so the demo was not added.");
+  if (await db.user.count()) return console.log("[demo] this database already has accounts, so nothing was added.");
   await seedContent();
-  const passwordHash = await hashPassword(password!);
+  const passwordHash = password ? await hashPassword(password) : null;
   const user = (username: string, name: string, role: "ADMIN" | "OPERATOR" | "PATRON" | "STUDENT", schoolId?: string) => db.user.create({ data: { username, name, role, schoolId, passwordHash } });
-  const [one, two] = await Promise.all(["Hilltop Demo College", "Lakeside Demo School"].map((name, i) => db.school.create({ data: { name, slug: `demo-${i + 1}`, district: "Kampala", approvedAt: new Date() } })));
+  const [one, two] = await Promise.all(["Hilltop Demo College", "Lakeside Demo School"].map((name, i) => db.school.create({ data: { name, slug: `demo-${i + 1}`, district: "Kampala", checkedAt: new Date() } })));
   await user("demo.admin", "Demo Admin", "ADMIN");
   await user("demo.operator", "Demo Operator", "OPERATOR", one.id);
   await user("demo.patron", "Demo Patron", "PATRON", one.id);

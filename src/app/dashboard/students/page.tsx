@@ -35,7 +35,6 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHead label="Students" title={school.name} side={<SchoolPick me={me} schoolId={school.id} />}>Students register at /register, or you can add them here. Each one gets their own username and one-time code.</PageHead>
-      {!school.approvedAt && <p className="mb-5 rounded-lg border border-gold/40 bg-gold/10 p-3 text-sm text-gold">This school is waiting for the club admin to approve it.</p>}
       <Pills label="Show" items={SHOW.map(([s, text]) => ({ href: `/dashboard/students?show=${s}${inSchool}`, text: `${text} ${count(s)}`, on: s === status }))} />
       {status === "PENDING" ? (
         // The form stays in place when the list empties, so the one-time codes it shows are not lost.
