@@ -65,3 +65,5 @@
 | R-2026-12-24-26 | A word filter misses new spellings and other languages | Medium | It is a help, not a guard. Staff can hide a message, pause the chat and remove a student |
 
 R-2026-12-24-21 is reduced: there is a word filter now.
+
+R-2026-12-24-18 is reduced: a class of three has run against Cloudflare itself, V-2026-12-24-10. Real phones and a slow mobile line are still to be tried.

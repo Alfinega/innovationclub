@@ -160,3 +160,27 @@ Run on the builder's computer, against a fresh local database, in Chromium.
 | Found and mended: on a phone, pressing Run right after typing did nothing, because the tab bar came back under the finger and took the press | JavaScript run at 390 px, 44 failures before and none after | VERIFIED |
 | Weight of the front page on a phone | 598 KB in all before, 252 KB now, in Chromium at a slowed 4G speed | VERIFIED |
 | A real phone, Safari, Firefox | | NOT VERIFIED |
+
+## V-2026-12-24-10: the rest of the class features
+
+Run on the builder's computer in Chromium with a stand-in for the video service, then in a preview build against Cloudflare itself.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | 97 of 97 | VERIFIED |
+| Everything a class can do, with a patron, an operator, an admin, students and another school's patron, and students sending requests they may not | 90 checks at 390 px and at 1280 px | VERIFIED |
+| Whiteboard, breakout rooms, waiting room, open microphones, staff meetings, class only for some, word filter, sleeping and offline, accessibility of those screens | 94 checks at 390 px and at 1280 px | VERIFIED |
+| Without the keys, a class can be planned and not started | Browser run | VERIFIED |
+| **Against Cloudflare itself**, with the preview's keys: a teacher and two students in three browsers, one student allowed only the TURN relay over TLS on port 443, as on a strict network. Camera, sound both ways, camera off and on, screen shared twice, raise a hand, speak, be muted and speak again, sound only and back, the clear picture, breakout rooms open and closed, a reload, the end | A temporary script in the preview build, taken out again | VERIFIED |
+| Two faults found by that run, see C-2026-12-24-11 | Failed before the fix, passed after | VERIFIED |
+| Real phones, a slow mobile line, more than three people at once, Safari, Firefox | | NOT VERIFIED |
+
+## V-2026-12-24-11: home pages and tables
+
+| Check | How | Result |
+|---|---|---|
+| Each role's main jobs on a phone: what waits is on the first screen, and each job ends where it should | 18 checks, `jobs` run | VERIFIED |
+| No table hides a column at 390 px, on 19 pages | Browser run | VERIFIED |
+| Every page for each role, light and dark, 390 and 1280 px | axe, no faults | VERIFIED |
+| A site with an admin and nothing else | Browser run | VERIFIED |
+| Real people doing their own work with it | | NOT VERIFIED |

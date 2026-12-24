@@ -58,3 +58,10 @@ Amendment, 2026-12-24: T-2026-12-24-16 is built and in a preview.
 | ID | Task | Who | State |
 |---|---|---|---|
 | T-2026-12-24-22 | Look at the new design on a phone and a computer, then say whether it goes live | Owner | Open |
+
+Amendment, 2026-12-24 at 17:53 Kampala: T-2026-12-24-19 is done by the owner, and T-2026-12-24-21 and 22 are answered: "push straight to production", all in one release.
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-23 | One real class on the live site with two phones, one of them on mobile data. Takes the place of T-20 | Owner | Open |
+| T-2026-12-24-24 | Say whether a message about self-harm should alert someone, and whom | Owner | Open |

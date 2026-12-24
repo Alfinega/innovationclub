@@ -32,3 +32,5 @@ Renders the Vascular Earth Initiative showcase page. Publicly accessible, no aut
 **Amendment, 2026-12-24:** the club checkboxes are gone from every form (D-2026-12-24-26).
 
 Amendment, 2026-12-24 (C-2026-12-24-09): `/class/[id]` is a live class, for active students of its school and for staff who may use that school. `/api/class/[id]` answers its requests, POST only.
+
+Amendment, 2026-12-24 (C-2026-12-24-11, 12): sessions can be for some classes only or for staff only, and `/register?school=...` opens the form with that school filled in.
