@@ -45,3 +45,15 @@ Earlier changes are in [[changelog/_index]].
 - **Effect:** 25 Python challenges were added, 48 in all. No table changed, and accounts, lessons and older challenges are the same as before.
 - **To go back:** redeploy `7411a95` in Vercel, and hide the 25 Python challenges, because that version would try to run them as JavaScript.
 - **Checks:** V-2026-12-24-05.
+
+## C-2026-12-24-06: more JavaScript, a STEM subject, clearer JavaScript errors
+
+- **Asked for by the owner** on 2026-12-24 at 15:56 Kampala ("add js and stem to the list"). Built for a preview. Going live needs a separate yes.
+- **New files:** `content/javascript-challenges.ts` (26 challenges), `content/stem-challenges.ts` (40 questions), `tests/stem.test.ts`, migration `20261224131500_stem_subject`.
+- **Changed:** `src/lib/runner.ts`, the challenge page, `src/lib/format.ts`, `content/challenges.ts`, `scripts/seed-content.ts`, `prisma/schema.prisma`.
+- **What a student sees:** 34 JavaScript code challenges in place of 8, easy to hard. A STEM subject with ten questions each in physics, chemistry, biology and maths, open from the first day. JavaScript mistakes now give the line, the reason and a hint, as Python's do.
+- **Decisions:** D-2026-12-24-23 to 25. **Risks:** R-2026-12-24-14, 15. **Checks:** V-2026-12-24-06.
+
+## C-2026-12-24-07: an admin account reset on the live site
+
+- **Asked for by the owner** on 2026-12-24 at 15:57 Kampala ("Reset it"). One account got a new one-time code, its earlier code stopped working, and no other account changed. It is in the activity log. The code went to the owner only.

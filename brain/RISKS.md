@@ -25,3 +25,10 @@
 | R-2026-12-24-11 | Python needs Chrome 80, Safari 15, Firefox 114 or newer, and enough memory | Medium | An older browser gets a plain message. No real low-end phone was tried |
 | R-2026-12-24-12 | R-2026-12-24-02 holds for Python too: answers are produced in the browser, so points can be faked | Medium | As in R-2026-12-24-02. No prizes on points yet |
 | R-2026-12-24-13 | `npm audit` lists 4 high notices in a package that Prisma uses itself | Low | The fix needs Prisma 8, a breaking change, so it is left for its own task |
+
+## Amendments, 2026-12-24, JavaScript and STEM
+
+| ID | Risk | Size | What is done about it |
+|---|---|---|---|
+| R-2026-12-24-14 | For up to a minute during the release, the older version runs while STEM questions already exist, and it can't read them. Going back to it later has the same problem | Low now, no students yet | Release at a quiet time. To go back, first delete the STEM questions |
+| R-2026-12-24-15 | STEM questions follow general secondary science, and no teacher has compared them with the national syllabus | Medium | The owner or a science teacher reads them. An admin can edit or hide each one |

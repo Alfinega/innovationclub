@@ -31,3 +31,9 @@ Innovation Club teaches software to secondary school students in Uganda over six
 | Streak and points of the last 12 weeks on a student's Home | Built, on a preview only |
 
 Amendment, 2026-12-24: Python practice, the streak and the weekly points are live since 15:41 Kampala.
+
+## Amendment, 2026-12-24, JavaScript and STEM
+
+| Area | State |
+|---|---|
+| 34 JavaScript code challenges, 40 STEM questions | Built, on a preview only |

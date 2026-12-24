@@ -1,5 +1,7 @@
 import type { Difficulty, Track } from "@prisma/client";
 import type { Case } from "../src/lib/rules";
+import { MORE_JAVASCRIPT } from "./javascript-challenges";
+import { STEM_QUIZZES } from "./stem-challenges";
 import { PYTHON_CODE } from "./python-challenges";
 
 // Original practice questions. Each one is checked by tests/content.test.ts.
@@ -71,6 +73,8 @@ export const QUIZZES: QuizSeed[] = [
     explanation: "It says what should happen, what happens now, gives the code, and asks for the reason, so you learn from the answer." },
 ];
 
+export const ALL_QUIZZES = [...QUIZZES, ...STEM_QUIZZES];
+
 export const JAVASCRIPT_CODE: CodeSeed[] = [
   { slug: "good-morning", title: "Good morning", track: "JAVASCRIPT", difficulty: "EASY", lesson: "variables-and-decisions",
     prompt: "Write `greeting(hour)`. The hour is a whole number from 0 to 23.\n\n- Before 12, return `\"Good morning\"`\n- From 12 to 16, return `\"Good afternoon\"`\n- From 17, return `\"Good evening\"`",
@@ -126,7 +130,7 @@ export const JAVASCRIPT_CODE: CodeSeed[] = [
     solution: "function longestStreak(d) { let now = 0, best = 0; for (const x of d) { now = x ? now + 1 : 0; best = Math.max(best, now); } return best; }" },
 ];
 
-export const CODE = [...JAVASCRIPT_CODE, ...PYTHON_CODE];
+export const CODE = [...JAVASCRIPT_CODE, ...MORE_JAVASCRIPT, ...PYTHON_CODE];
 
 export const RESOURCES = [
   { title: "MDN: Learn web development", author: "Mozilla", category: "Web", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development", summary: "A careful, complete course in HTML, CSS and JavaScript from the people who document the web." },

@@ -29,6 +29,7 @@ enum Track {
   PYTHON
   DATA
   AI
+  STEM
 }
 
 enum Difficulty {
