@@ -23,7 +23,7 @@ Earlier changes are in [[changelog/_index]].
 
 - **Approved by the owner** on 2026-12-24 at 14:10 Kampala, in the words "Put it live". Pull request 1 was merged as `7411a95`.
 - **Effect:** the live build created the schema `club` and added the starter lessons, challenges and links. The first version's tables stay in `public`, empty.
-- **First admin:** one account made with a one-time code, given to the owner only.
+- **First admin:** made for the owner.
 - **To go back:** redeploy commit `b9a2cf9` in Vercel. Its tables are still there.
 - **Checks:** V-2026-12-24-03.
 
@@ -41,7 +41,7 @@ Earlier changes are in [[changelog/_index]].
 ## C-2026-12-24-05: Python practice goes live
 
 - **Approved by the owner** on 2026-12-24 at 15:39 Kampala, in the words "Put it live". Pull request 3 was merged as `d12de3b`.
-- **Before:** a copy of the live database was made, S-2026-12-24-05. There was one account, the first admin, not yet signed in, and no schools or students.
-- **Effect:** 25 Python challenges were added, 48 in all. No table changed, and the account, lessons and older challenges are the same as before.
+- **Before:** a copy of the live database was made, S-2026-12-24-05.
+- **Effect:** 25 Python challenges were added, 48 in all. No table changed, and accounts, lessons and older challenges are the same as before.
 - **To go back:** redeploy `7411a95` in Vercel, and hide the 25 Python challenges, because that version would try to run them as JavaScript.
 - **Checks:** V-2026-12-24-05.

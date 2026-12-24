@@ -85,10 +85,10 @@ Run on the builder's computer, against a fresh local database, in Chromium. The 
 | Check | How | Result |
 |---|---|---|
 | Live build | Vercel deployment for `d12de3b` ready | VERIFIED |
-| The admin account, 18 lessons and 23 older challenges are unchanged, its one-time code still works by date | Fingerprints of the rows before and after are the same | VERIFIED |
+| Existing accounts, 18 lessons and 23 older challenges are unchanged | Fingerprints of the rows before and after are the same | VERIFIED |
 | No invented people on the live site | 0 demo accounts, schools, students or tries | VERIFIED |
 | Home, register, sign-in, and the prize page at its old address | Opened in a browser | VERIFIED |
 | A signed-out visitor to a practice page is sent to sign in | Opened in a browser | VERIFIED |
 | The live site serves Python | All 13 large parts and the main program file opened. A part that doesn't exist gives "not found" | VERIFIED |
 | Errors in the first minutes | Vercel runtime errors: only the known notice from the database driver | VERIFIED |
-| A student running Python on the live site, a real phone, Safari, Firefox | There is no student account on it yet | NOT VERIFIED |
+| A student running Python on the live site, a real phone, Safari, Firefox | | NOT VERIFIED |
