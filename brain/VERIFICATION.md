@@ -58,3 +58,12 @@ Run on the builder's computer, against a fresh local database, in Chromium. The 
 | Memory filled by student code | Stopped each time, but the message is sometimes the one about 5 seconds | PARTIALLY VERIFIED |
 | A real low-end phone, Safari, Firefox | | NOT VERIFIED |
 | The preview on Vercel | | NOT VERIFIED yet, see the amendment below once added |
+
+### Amendment, 2026-12-24, preview for commit `ca33022`
+
+| Check | How | Result |
+|---|---|---|
+| Preview builds, and its own database gets the 25 new challenges (48 in all) | Vercel status, and a count in the preview database, which holds the 12 invented accounts only | VERIFIED |
+| Python's files are there, compressed and kept for a year | Fetched the start file from the preview. The large parts were not fetched | PARTIALLY VERIFIED |
+| Invented tries added, so the streak shows | 65 rows, in the preview database only | VERIFIED |
+| Running Python on the preview while signed in, and the real download size there | | NOT VERIFIED. The owner tries it first |
