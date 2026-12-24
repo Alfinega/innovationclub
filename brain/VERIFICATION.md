@@ -39,3 +39,15 @@ All on a local Postgres 16 with invented people.
 | The live database is unchanged | It has no `club` schema | VERIFIED |
 | Preview pages that read the database open, and a signed-out visitor to a dashboard page is sent to sign in | Fetched `/register` and `/dashboard/fees` | VERIFIED |
 | Signing in on the preview | | NOT VERIFIED there. The same steps pass locally. The owner tries it with a one-time code |
+
+## V-2026-12-24-03: checks after going live
+
+| Check | How | Result |
+|---|---|---|
+| Live build | Vercel deployment for `7411a95` ready | VERIFIED |
+| Live database | 18 lessons, 23 challenges, 7 links, and no schools or students at the start | VERIFIED |
+| Home, register, activate and projects pages, and the prize page at its old address | Opened in a browser | VERIFIED |
+| A signed-out visitor to `/dashboard/students` is sent to sign in | Opened in a browser | VERIFIED |
+| Signing in with a one-time code on the preview | The owner did it with the demo admin at 14:04 Kampala | VERIFIED |
+| Signing in on the live site, and a real registration there | | NOT VERIFIED, the owner's first sign-in will show it |
+| Errors since going live | Vercel runtime errors: only a notice from the database driver about a future version | VERIFIED |

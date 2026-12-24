@@ -18,3 +18,11 @@ Earlier changes are in [[changelog/_index]].
 - **Why:** see D-2026-12-24-12 and 14.
 - **Files:** `prisma/schema.prisma`, migration `20261224105500_open_school_registration` (renames `approvedAt` to `checkedAt`), the register, schools, students, people and gallery pages and actions, `src/lib/auth.ts`, `scripts/seed-demo.ts`, `scripts/build.ts`, `package.json` (Node.js 24, as set in Vercel).
 - **Checks:** V-2026-12-24-02.
+
+## C-2026-12-24-03: version 2 goes live
+
+- **Approved by the owner** on 2026-12-24 at 14:10 Kampala, in the words "Put it live". Pull request 1 was merged as `7411a95`.
+- **Effect:** the live build created the schema `club` and added the starter lessons, challenges and links. The first version's tables stay in `public`, empty.
+- **First admin:** one account made with a one-time code, given to the owner only.
+- **To go back:** redeploy commit `b9a2cf9` in Vercel. Its tables are still there.
+- **Checks:** V-2026-12-24-03.

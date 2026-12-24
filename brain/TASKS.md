@@ -11,3 +11,9 @@
 | T-2026-12-24-07 | Certificates to print, email or text messages, registration rate limit | Builder | Later, if wanted |
 
 Amendment, 2026-12-24: T-2026-12-24-01 is done, apart from signing in on the preview, which the owner tries.
+
+Amendment, 2026-12-24: T-2026-12-24-02 and 03 are done. T-2026-12-24-04 (bring back the backed-up students) and 05 (read the lessons) are open and the owner's to decide.
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-08 | Ask for `sslmode=verify-full` in the database address before moving to `pg` 9 | Builder | Later |
