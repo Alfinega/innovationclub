@@ -13,7 +13,7 @@ export default async function CompetitionsPage() {
   const list = await db.competition.findMany({ orderBy: { startsOn: "desc" }, include: { entries: { include: { school: { select: { name: true } }, student: { select: { firstName: true, lastName: true } } }, orderBy: [{ category: "asc" }] } } });
   return (
     <>
-      <PageHead title="Competitions">Add one, and each school&apos;s patron builds a team for it on their Teams page.</PageHead>
+      <PageHead title="Competitions" add="Add">Add one, and each school&apos;s patron builds a team for it on their Teams page.</PageHead>
       {!list.length && <Empty title="No competitions yet" />}
       <div className="space-y-6">
         {list.map((c) => (
@@ -23,7 +23,7 @@ export default async function CompetitionsPage() {
           </Card>
         ))}
       </div>
-      <Card title="Add a competition" className="mt-8 max-w-2xl">
+      <Card id="new" title="Add a competition" className="mt-8 max-w-2xl">
         <ActionForm action={addCompetition} submit="Add competition">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Name" name="name" required /><Field label="Stage" name="stage" placeholder="For example School round" required />

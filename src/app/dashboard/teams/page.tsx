@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireUser, schoolInScope, STAFF } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { showDay, ugx, words } from "@/lib/format";
+import NoSchool from "@/components/NoSchool";
 import SchoolPick from "@/components/SchoolPick";
 import { ActionForm, Pick } from "@/components/form";
 import { Badge, Card, Empty, PageHead, Table } from "@/components/ui";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Teams" };
 export default async function TeamsPage({ searchParams }: { searchParams: Promise<{ school?: string }> }) {
   const me = await requireUser(...STAFF);
   const school = await schoolInScope(me, (await searchParams).school);
-  if (!school) return <Empty title="No school to show yet" />;
+  if (!school) return <NoSchool me={me} title="Teams" />;
   const [competitions, students] = await Promise.all([
     db.competition.findMany({ orderBy: [{ open: "desc" }, { startsOn: "desc" }], take: 20, include: { entries: { where: { schoolId: school.id }, include: { student: true }, orderBy: { category: "asc" } } } }),
     db.student.findMany({ where: { schoolId: school.id, status: "ACTIVE" }, orderBy: { firstName: "asc" }, select: { id: true, firstName: true, lastName: true, className: true } }),

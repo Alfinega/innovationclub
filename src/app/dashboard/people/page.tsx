@@ -17,7 +17,7 @@ export default async function PeoplePage() {
   ]);
   return (
     <>
-      <PageHead title="People" label={admin ? "Admins, operators and patrons" : "Patrons at your school"}>Accounts are switched off, never deleted, so the record of who did what stays whole. Students are on their own page.</PageHead>
+      <PageHead title="People" add={admin ? "Add a person" : "Add a patron"} label={admin ? "Admins, operators and patrons" : "Patrons at your school"}>Switch an account off when someone leaves. Their records stay.</PageHead>
       <Table head={["Name", "Username", "Role", "School", "Last sign-in", ""]} empty="Nobody yet" rows={people.map((p) => ({
         key: p.id,
         cells: [<span key="n" className={p.active ? "" : "text-ink-faint line-through"}>{p.name}</span>, <span key="u" className="font-mono text-sm">{p.username}</span>, ROLES[p.role], p.school?.name ?? "All", p.lastLoginAt ? showDay(p.lastLoginAt) : <Badge key="l">{p.passwordHash ? "Never" : "Code not used"}</Badge>,

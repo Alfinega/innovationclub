@@ -57,7 +57,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHead title="Practice">Easy pays {POINTS.EASY} points, medium {POINTS.MEDIUM} and hard {POINTS.HARD}. Code pays in full however many tries it takes. A quiz pays half on the second try and nothing after that.</PageHead>
+      <PageHead title="Practice">Easy pays {POINTS.EASY} points, medium {POINTS.MEDIUM} and hard {POINTS.HARD}. A quiz pays half on the second try and nothing after that.</PageHead>
       <Pills label="Subject" items={[{ href: "/dashboard/practice", text: "All", on: !track }, ...Object.entries(TRACKS).map(([k, text]) => ({ href: filter(k), text, on: track === k }))]} />
       <Stats items={[["Solved here", `${solved.length} of ${list.length}`], ["Points here", solved.reduce((s, c) => s + c.solves[0].points, 0)], ["Finished", `${percent(solved.length, list.length) ?? 0}%`]]} />
       {list.length === 0 && <Empty title="No challenges here yet">Pick another subject.</Empty>}

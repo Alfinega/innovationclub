@@ -13,7 +13,9 @@ export const dynamic = "force-dynamic";
 
 const pairs = (list: string[]): [string, string][] => list.map((x) => [x, x]);
 
-export default async function RegisterPage() {
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ school?: string | string[] }> }) {
+  // A patron's link names their school.
+  const { school } = await searchParams;
   const schools = await db.school
     .findMany({ select: { id: true, name: true }, orderBy: { name: "asc" } })
     .catch(() => []);
@@ -31,7 +33,7 @@ export default async function RegisterPage() {
             <Field label="Other names" name="otherNames" />
             <Pick label="Gender" name="gender" blank="Prefer not to say" options={pairs(["Female", "Male"])} />
             <div>
-              <Field label="School" name="school" list="schools" autoComplete="off" minLength={3} hint="Pick your school as you type, or write its full name if it isn't listed." required />
+              <Field label="School" name="school" defaultValue={typeof school === "string" ? school.slice(0, 120) : undefined} list="schools" autoComplete="off" minLength={3} hint="Pick your school as you type, or write its full name if it isn't listed." required />
               <datalist id="schools">{schools.map((s) => <option key={s.id} value={s.name} />)}</datalist>
             </div>
             <Pick label="Class" name="className" blank="Choose your class" options={pairs(CLASSES)} required />

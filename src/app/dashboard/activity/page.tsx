@@ -12,7 +12,7 @@ export default async function ActivityPage() {
   return (
     <>
       <PageHead title="Activity">The last 200 changes to accounts, marks, money and teams.</PageHead>
-      <Table head={["When", "Who", "What", "Details"]} empty="Nothing recorded yet" rows={list.map((a) => ({ key: a.id, cells: [<span key="t" className="whitespace-nowrap">{showTime(a.createdAt)}</span>, a.user?.name ?? "The system", words(a.action), <span key="d" className="break-all font-mono text-sm text-ink-faint">{a.detail ? Object.entries(a.detail as object).map(([k, v]) => `${k}: ${v}`).join(", ") : ""}</span>] }))} />
+      <Table head={["What", "Who", "When", "Details"]} empty="Nothing recorded yet" rows={list.map((a) => ({ key: a.id, cells: [words(a.action), a.user?.name ?? "The system", <span key="t" className="whitespace-nowrap">{showTime(a.createdAt)}</span>, <span key="d" className="break-all font-mono text-sm text-ink-faint">{a.detail ? Object.entries(a.detail as object).map(([k, v]) => `${k}: ${v}`).join(", ") : ""}</span>] }))} />
     </>
   );
 }

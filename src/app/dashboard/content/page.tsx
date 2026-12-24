@@ -18,7 +18,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
       {practice ? (
         <Table head={["Title", "Subject", "Level", "Kind", "Solved by", "State"]} empty="No challenges yet" rows={(await db.challenge.findMany({ orderBy: [{ track: "asc" }, { difficulty: "asc" }], include: { _count: { select: { solves: true } } } })).map((c) => ({ key: c.id, cells: [<Link key="t" href={`/dashboard/content/challenges/${c.id}`} className={linkClass}>{c.title}</Link>, TRACKS[c.track], words(c.difficulty), words(c.kind), c._count.solves, state(c.published)] }))} />
       ) : (
-        <Table head={["Trimester", "Title", "Finished by", "State"]} empty="No lessons yet" rows={(await db.lesson.findMany({ orderBy: [{ trimester: "asc" }, { position: "asc" }], include: { _count: { select: { progress: true } } } })).map((l) => ({ key: l.id, cells: [`${l.trimester}.${l.position}`, <Link key="t" href={`/dashboard/content/lessons/${l.id}`} className={linkClass}>{l.title}</Link>, l._count.progress, state(l.published)] }))} />
+        <Table head={["Title", "Trimester", "Finished by", "State"]} empty="No lessons yet" rows={(await db.lesson.findMany({ orderBy: [{ trimester: "asc" }, { position: "asc" }], include: { _count: { select: { progress: true } } } })).map((l) => ({ key: l.id, cells: [<Link key="t" href={`/dashboard/content/lessons/${l.id}`} className={linkClass}>{l.title}</Link>, l.trimester, l._count.progress, state(l.published)] }))} />
       )}
     </>
   );

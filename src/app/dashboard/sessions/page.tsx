@@ -8,9 +8,10 @@ import { isLive, statusOf } from "@/lib/live-rules";
 import { realtimeReady } from "@/lib/realtime";
 import { percent } from "@/lib/rules";
 import LiveNow from "@/components/LiveNow";
+import NoSchool from "@/components/NoSchool";
 import SchoolPick from "@/components/SchoolPick";
 import { ActionForm } from "@/components/form";
-import { Badge, Card, Empty, PageHead, Table, linkClass } from "@/components/ui";
+import { Badge, Card, PageHead, Table, linkClass } from "@/components/ui";
 import SessionFields, { NowFields } from "./SessionFields";
 import { addSession, openNow } from "./actions";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Sessions" };
 export default async function SessionsPage({ searchParams }: { searchParams: Promise<{ school?: string }> }) {
   const me = await requireUser();
   const school = await schoolInScope(me, (await searchParams).school);
-  if (!school) return <Empty title="No school to show yet" />;
+  if (!school) return <NoSchool me={me} title="Sessions" />;
   const staff = isStaff(me);
   const list = await db.clubSession.findMany({
     where: { schoolId: school.id, ...visibleTo(me) }, orderBy: { startsAt: "desc" }, take: 100,
@@ -42,7 +43,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHead title="Sessions" label={staff ? school.name : undefined} side={<SchoolPick me={me} schoolId={school.id} />}>{staff ? "Plan sessions, then open one to take the register." : "When and where the club meets, with recordings of sessions you missed."}</PageHead>
+      <PageHead title="Sessions" add={staff ? "Plan" : undefined} label={staff ? school.name : undefined} side={<SchoolPick me={me} schoolId={school.id} />}>{staff ? <>Open a session to take its register.{realtimeReady() && <> Or <a href="#now" className={linkClass}>hold a class right now</a>.</>}</> : "When and where the club meets, with recordings of sessions you missed."}</PageHead>
       {live.map((s) => <LiveNow key={s.id} id={s.id} title={title(s)} since={showTime(s.startedAt!)} />)}
       {staff && !realtimeReady() && <p className="mb-6 rounded-xl border border-gold/40 bg-gold/10 p-4">Live classes are not switched on yet. You can plan them now, and start them once they are.</p>}
       <h2 className="mb-3 font-bold">Coming up</h2>

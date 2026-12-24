@@ -4,9 +4,12 @@ import type { StudentStatus } from "@prisma/client";
 import { requireUser, schoolInScope, STAFF } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { showDay } from "@/lib/format";
+import NoSchool from "@/components/NoSchool";
 import SchoolPick from "@/components/SchoolPick";
 import { ActionForm, Field } from "@/components/form";
-import { Badge, Card, Empty, PageHead, Pills, Table, linkClass, secondButtonClass } from "@/components/ui";
+import { Badge, Card, PageHead, Pills, Table, linkClass, secondButtonClass } from "@/components/ui";
+import ShareLink from "@/components/ShareLink";
+import TickAll from "@/components/TickAll";
 import StudentFields from "./StudentFields";
 import { acceptStudents, addStudent } from "./actions";
 
@@ -17,7 +20,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const me = await requireUser(...STAFF);
   const q = await searchParams;
   const school = await schoolInScope(me, q.school);
-  if (!school) return <Empty title="No school to show yet" />;
+  if (!school) return <NoSchool me={me} title="Students" />;
   const status = SHOW.find(([s]) => s === q.show)?.[0] ?? "ACTIVE";
   const search = (q.q ?? "").trim().slice(0, 60);
   const has = { contains: search, mode: "insensitive" as const };
@@ -34,13 +37,14 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHead title="Students" label={school.name} side={<SchoolPick me={me} schoolId={school.id} />}>Students register at /register, or you can add them here. Each one gets their own username and one-time code.</PageHead>
+      <PageHead title="Students" label={school.name} add="Add a student" side={<SchoolPick me={me} schoolId={school.id} />} />
       <Pills label="Show" items={SHOW.map(([s, text]) => ({ href: `/dashboard/students?show=${s}${inSchool}`, text: `${text} ${count(s)}`, on: s === status }))} />
       {status === "PENDING" ? (
         // The form stays in place when the list empties, so the one-time codes it shows are not lost.
           <Card title="New registrations">
             <ActionForm action={acceptStudents} submit="Accept and make codes" empty={!list.length}>
               {!list.length && <p className="text-ink-faint">No registrations are waiting.</p>}
+              {list.length > 1 && <TickAll name="id" label={`Tick all ${list.length}`} />}
               <ul className="divide-y divide-line">
                 {list.map((s) => (
                   <li key={s.id} className="flex flex-wrap items-center gap-3 py-3">
@@ -59,13 +63,14 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             <div className="flex-1"><Field label="Find by name, class or username" name="q" type="search" defaultValue={search} /></div>
             <button className={secondButtonClass}>Find</button>
           </form>
-          <Table head={["Name", "Class", "Username", "Last sign-in"]} empty={search ? "Nobody matches" : "No students here yet"} rows={list.map((s) => ({
+          <Table head={["Name", "Class", "Username", "Last sign-in"]} empty={search ? "Nobody matches" : status === "LEFT" ? "Nobody has left" : "No students yet"} rows={list.map((s) => ({
             key: s.id,
             cells: [name(s), `${s.className}${s.stream ? `, ${s.stream}` : ""}`, <span key="u" className="font-mono text-sm">{s.user?.username ?? "None"}</span>, s.user?.lastLoginAt ? showDay(s.user.lastLoginAt) : <Badge key="l">{s.user?.passwordHash ? "Never" : "Code not used"}</Badge>],
           }))} />
         </>
       )}
-      <Card id="new" title="Add a student" className="mt-8 max-w-2xl"><ActionForm action={addStudent} submit="Add student"><input type="hidden" name="schoolId" value={school.id} /><StudentFields /></ActionForm></Card>
+      {status !== "LEFT" && <Card title="Let students register themselves" className="mt-8 max-w-2xl"><p className="mb-4 text-ink-muted">Send them this link. Your school is already filled in, and each registration waits here until you accept it.</p><ShareLink school={school.name} /></Card>}
+      <Card id="new" title="Add a student yourself" className="mt-6 max-w-2xl"><ActionForm action={addStudent} submit="Add student"><input type="hidden" name="schoolId" value={school.id} /><StudentFields /></ActionForm></Card>
     </>
   );
 }

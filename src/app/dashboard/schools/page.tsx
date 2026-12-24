@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { showDay } from "@/lib/format";
 import { ActionForm, Field, Pick } from "@/components/form";
-import { Badge, Card, PageHead, linkClass } from "@/components/ui";
+import { Badge, Card, Empty, PageHead, linkClass } from "@/components/ui";
 import { addSchool, checkSchool, editSchool, mergeSchool } from "./actions";
 
 export const metadata: Metadata = { title: "Schools" };
@@ -15,7 +15,7 @@ export default async function SchoolsPage() {
   const waiting = all.filter((s) => !s.checkedAt);
   return (
     <>
-      <PageHead title="Schools">Anyone can register with a new school name. The school joins at once. Its name shows here so you can confirm it, or move its students if it was typed twice.</PageHead>
+      <PageHead title="Schools" add="Add a school">A school also joins by itself when a student registers with a new name. You then confirm the name here.</PageHead>
       {waiting.length > 0 && (
         <Card title="New names to check" className="mb-6">
           <ul className="divide-y divide-line">
@@ -24,13 +24,14 @@ export default async function SchoolsPage() {
                 <div><p className="font-medium">{s.name}</p><p className="text-sm text-ink-faint">{s._count.students} registered, first on {showDay(s.createdAt)}</p></div>
                 <div className="flex flex-wrap gap-6">
                   <ActionForm action={checkSchool} submit="Name is right" quiet className=""><input type="hidden" name="schoolId" value={s.id} /></ActionForm>
-                  {all.length > 1 && <ActionForm action={mergeSchool} submit="Move students and remove this name" quiet className="max-w-60" confirm={`Move everyone from "${s.name}" and remove that name?`}><input type="hidden" name="schoolId" value={s.id} /><Pick label="Same as" name="intoId" blank="Choose a school" options={all.filter((x) => x.id !== s.id).map((x) => [x.id, x.name])} required /></ActionForm>}
+                  {all.length > 1 && <ActionForm action={mergeSchool} submit="Move students, remove name" quiet className="max-w-60" confirm={`Move everyone from "${s.name}" and remove that name?`}><input type="hidden" name="schoolId" value={s.id} /><Pick label="Same as" name="intoId" blank="Choose a school" options={all.filter((x) => x.id !== s.id).map((x) => [x.id, x.name])} required /></ActionForm>}
                 </div>
               </li>
             ))}
           </ul>
         </Card>
       )}
+      {!all.length && <Empty title="No school yet">Add the first one below, then add its patron on the People page.</Empty>}
       <div className="space-y-3">
         {all.map((s) => (
           <details key={s.id} className="rounded-xl border border-line bg-surface p-4">

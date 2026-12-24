@@ -3,12 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   Activity, BadgeCheck, Bell, BookOpen, Building2, CalendarDays, ClipboardCheck, CircleUserRound, Code2, FileStack,
   GraduationCap, House, Images, LibraryBig, LogOut, Menu, MessageCircleQuestion, Trophy, UserCog, Users, Wallet, X, Swords,
 } from "lucide-react";
 import LookButton from "@/components/LookButton";
+import NavWait from "@/components/NavWait";
 
 const ICONS = {
   Home: House, Lessons: BookOpen, Practice: Code2, Leaderboard: Trophy, Assignments: ClipboardCheck, Sessions: CalendarDays,
@@ -34,6 +35,8 @@ export default function Shell({
   const path = usePathname();
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
+  // The menu stays until the next page is there, so its waiting line can be seen.
+  useEffect(() => menu.current?.close(), [path]);
   const inTabs = tabs.some((t) => isOn(path, t.href));
 
   const links = (
@@ -51,9 +54,9 @@ export default function Shell({
                 const Icon = ICONS[text], on = isOn(path, href);
                 return (
                   <li key={href}>
-                    <Link href={href} onClick={close} aria-current={on ? "page" : undefined} className={`${row} ${on ? "bg-brand font-medium text-white" : "text-ink-muted hover:bg-surface-2 hover:text-ink"}`}>
+                    <Link href={href} onClick={() => { if (path === href) close(); }} aria-current={on ? "page" : undefined} className={`${row} ${on ? "bg-brand font-medium text-white" : "text-ink-muted hover:bg-surface-2 hover:text-ink"}`}>
                       <Icon size={19} aria-hidden className="shrink-0" /> <span className="flex-1">{text}</span>
-                      {text === "Notifications" && unread > 0 && !on && <Count n={unread} />}
+                      {text === "Notifications" && unread > 0 && !on && <Count n={unread} />}<NavWait />
                     </Link>
                   </li>
                 );
@@ -93,7 +96,7 @@ export default function Shell({
           const Icon = ICONS[text], on = isOn(path, href);
           return (
             <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[0.8rem] tracking-tight ${on ? "font-bold text-brand-text" : "text-ink-muted"}`}>
-              <Icon size={22} strokeWidth={on ? 2.6 : 2} aria-hidden /><span className="max-w-full truncate">{text}</span>
+              <Icon size={22} strokeWidth={on ? 2.6 : 2} aria-hidden /><span className="max-w-full truncate">{text}</span><NavWait />
             </Link>
           );
         })}

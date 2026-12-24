@@ -3,6 +3,7 @@ import { requireUser, schoolInScope, STAFF } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { kampalaField, showDay, ugx, words } from "@/lib/format";
 import { feeBalance } from "@/lib/rules";
+import NoSchool from "@/components/NoSchool";
 import SchoolPick from "@/components/SchoolPick";
 import { ActionForm, Field, Pick } from "@/components/form";
 import { Badge, Card, Empty, PageHead, Pills, Stats } from "@/components/ui";
@@ -15,7 +16,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const q = await searchParams;
   const picked = q.student ? await db.student.findUnique({ where: { id: q.student } }) : null;
   const school = await schoolInScope(me, picked?.schoolId ?? q.school);
-  if (!school) return <Empty title="No school to show yet" />;
+  if (!school) return <NoSchool me={me} title="Fees" />;
   const only = picked?.schoolId === school.id ? picked : null;
   const [fees, students] = await Promise.all([
     db.fee.findMany({ where: { student: { schoolId: school.id, ...(only && { id: only.id }) } }, orderBy: { dueOn: "asc" }, include: { student: true, payments: { orderBy: { paidOn: "asc" } } } }),
@@ -32,7 +33,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHead title="Fees" label={only ? `${only.firstName} ${only.lastName}` : school.name} side={<SchoolPick me={me} schoolId={school.id} />}>A record of what students owe and what you have received. No money moves through this page.</PageHead>
+      <PageHead title="Fees" add="Add a fee" label={only ? `${only.firstName} ${only.lastName}` : school.name} side={<SchoolPick me={me} schoolId={school.id} />}>A record only. No money moves through this page.</PageHead>
       <Stats items={[["Still to pay", ugx(left)], ["Received", ugx(charged - left)], ["Fees owing", owing.length], ["Past the due day", late.length]]} />
       {!only && <Pills label="Show" items={[{ href: `/dashboard/fees?show=owing${inSchool}`, text: "Still owing", on: !all }, { href: `/dashboard/fees?show=all${inSchool}`, text: "Everything", on: all }]} />}
       <div className="space-y-3">
@@ -68,7 +69,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         ))}
         {!(all ? rows : owing).length && <Empty title={rows.length ? "Every fee is paid" : "No fees set yet"} />}
       </div>
-      <Card title="Add a fee" className="mt-8 max-w-2xl">
+      <Card id="new" title="Add a fee" className="mt-8 max-w-2xl">
         <ActionForm action={addFee} submit="Add fee">
           <input type="hidden" name="schoolId" value={school.id} />
           <div className="grid gap-4 sm:grid-cols-2">

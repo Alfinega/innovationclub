@@ -58,7 +58,7 @@ export function ActionForm({
       {children}
       {!empty && <button
         disabled={pending}
-        className={quiet ? "min-h-11 font-medium text-brand-text underline decoration-brand-text/40 underline-offset-4 hover:decoration-current disabled:opacity-60 md:min-h-8" : buttonClass}
+        className={quiet ? "min-h-11 shrink-0 whitespace-nowrap font-medium text-brand-text underline decoration-brand-text/40 underline-offset-4 hover:decoration-current disabled:opacity-60 md:min-h-8" : buttonClass}
       >
         {pending ? "Saving…" : submit}
       </button>}
