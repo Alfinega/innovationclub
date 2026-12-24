@@ -16,7 +16,7 @@ async function own(me: Me, id: string) {
 const details = (f: Fields) => ({
   firstName: f.text("firstName", "First name", 60, 2), lastName: f.text("lastName", "Last name", 60, 2), otherNames: f.opt("otherNames", 80),
   className: f.one("className", "a class", CLASSES), stream: f.opt("stream", 40), gender: f.opt("gender", 10),
-  phone: f.opt("phone", 20), email: f.opt("email", 120)?.toLowerCase() ?? null, innovation: f.yes("innovation"), ai: f.yes("ai"),
+  phone: f.opt("phone", 20), email: f.opt("email", 120)?.toLowerCase() ?? null,
 });
 
 /** Makes the student active with their own sign-in, and returns the one-time code to hand over. */

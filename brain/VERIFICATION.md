@@ -92,3 +92,33 @@ Run on the builder's computer, against a fresh local database, in Chromium. The 
 | The live site serves Python | All 13 large parts and the main program file opened. A part that doesn't exist gives "not found" | VERIFIED |
 | Errors in the first minutes | Vercel runtime errors: only the known notice from the database driver | VERIFIED |
 | A student running Python on the live site, a real phone, Safari, Firefox | | NOT VERIFIED |
+
+## V-2026-12-24-06: JavaScript, STEM and clearer errors
+
+Run on the builder's computer, against a fresh local database, in Chromium.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | `npm run typecheck`, `npm run lint`, `next build`, `npm test`, 82 of 82 | VERIFIED |
+| Every model answer accepted and its starting code refused, through the real page and Submit | 59 code challenges: 34 JavaScript, 25 Python | VERIFIED |
+| Every STEM question: a wrong choice is refused without showing the answer, the right one is accepted and explained | 40 of 40 on the real page, phone width | VERIFIED |
+| Every STEM answer agrees with a second working done without the key | 40 of 40, 26 of them by calculation in `tests/stem.test.ts` | VERIFIED |
+| JavaScript mistakes: 21 kinds, among them open brackets and quotes, spelling, no return, endless loops, filling the memory, and the code working again after each | Browser run at 390 and 1280 px | VERIFIED |
+| JavaScript: nothing left over between cases, no network, switching challenge during a loop, indenting | Browser run | VERIFIED |
+| Filters: JavaScript 35, Python 28, STEM 40 | Browser run | VERIFIED |
+| Python page, the 45 checks of version 2, every page for each role at two widths | Browser runs | VERIFIED |
+| Error wording in Safari and Firefox, a real phone | | NOT VERIFIED |
+
+## V-2026-12-24-07: one club, and the release checks for JavaScript and STEM
+
+Run on the builder's computer, against a fresh local database, in Chromium.
+
+| Check | How | Result |
+|---|---|---|
+| Types, lint, build, unit tests | 82 of 82 | VERIFIED |
+| No form or table shows the choice: register, students, registrations, a student's page | Browser run | VERIFIED |
+| A full registration: form, patron accepts, one-time code, first sign-in. The student is in Innovation Club | Browser run and the database row | VERIFIED |
+| An `ai` field added to the form by hand is ignored, and editing keeps an older stored value | Browser run and the database row | VERIFIED |
+| 59 code challenges and 40 STEM questions, Python and JavaScript pages at 390 and 1280 px, the checks of version 2, every page for each role | Browser runs | VERIFIED |
+| Filling the memory with JavaScript | Correction to V-2026-12-24-06: it can close the tab. The typed code comes back after a reload | PARTIALLY VERIFIED |
+| A real phone, Safari, Firefox | | NOT VERIFIED |

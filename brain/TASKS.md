@@ -29,3 +29,18 @@ Amendment, 2026-12-24: T-2026-12-24-02 and 03 are done. T-2026-12-24-04 (bring b
 | T-2026-12-24-13 | Stop new previews from copying the live database | Builder, with the owner's yes for the setting | Open |
 
 Amendment, 2026-12-24: T-2026-12-24-09 is done, the owner said yes. T-2026-12-24-10 (a real phone) is still open.
+
+## Amendment, 2026-12-24, JavaScript and STEM
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-14 | Try JavaScript and STEM on the preview, then say whether they go live | Owner | Open |
+| T-2026-12-24-15 | Have a science teacher read the STEM questions | Owner | Open |
+| T-2026-12-24-16 | Redesign the front page, its 3D scene and the signed-in pages | Builder | Started |
+
+Amendment, 2026-12-24: T-2026-12-24-14 is done, the owner said both go live.
+
+| ID | Task | Who | State |
+|---|---|---|---|
+| T-2026-12-24-17 | Lessons on using AI inside an app, for Trimester 6 | Owner decides, builder writes | Proposed |
+| T-2026-12-24-18 | Live classes inside the site, on Cloudflare Realtime as EDUCOM does | Builder, keys from the owner | Started |

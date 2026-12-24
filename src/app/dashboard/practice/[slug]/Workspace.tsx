@@ -41,7 +41,20 @@ export default function Workspace({
     if (python) pythonIsHere().then((here) => (here ? warmPython() : setFirstTime(true)));
   }, [python]);
 
+  // Code that fills the memory can take the whole tab down with it. What was typed is kept until the run ends, and put back after a crash.
+  const kept = `code-${id}`;
+  useEffect(() => {
+    const lost = sessionStorage.getItem(kept);
+    if (lost === null) return;
+    sessionStorage.removeItem(kept);
+    Promise.resolve().then(() => {
+      setCode(lost);
+      setVerdict({ error: "Your last run stopped this page, most often by filling the memory. Your code is back. Look for a list that grows too big." });
+    });
+  }, [kept]);
+
   const attempt = async (send: boolean) => {
+    if (!options) sessionStorage.setItem(kept, code);
     setBusy(true);
     setVerdict(undefined);
     try {
@@ -55,6 +68,7 @@ export default function Workspace({
     } catch {
       setVerdict({ error: "We couldn't reach the club just now. Your answer is still here, so try again in a moment." });
     } finally {
+      sessionStorage.removeItem(kept);
       setArrived(undefined);
       setBusy(false);
     }
@@ -73,11 +87,11 @@ export default function Workspace({
     if (e.key === "Tab" && !e.shiftKey) {
       e.preventDefault();
       type(indent);
-    } else if (python && e.key === "Enter" && !e.nativeEvent.isComposing) {
-      // In Python the spaces carry meaning, and they are hard to type on a phone.
+    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+      // Spaces are hard to type on a phone, and in Python they carry meaning.
       e.preventDefault();
       const line = code.slice(0, e.currentTarget.selectionStart).split("\n").pop()!;
-      type("\n" + line.match(/^ */)![0] + (/:\s*(#.*)?$/.test(line) ? indent : ""));
+      type("\n" + line.match(/^ */)![0] + ((python ? /:\s*(#.*)?$/ : /[{([]\s*$/).test(line) ? indent : ""));
     }
   };
 
@@ -114,7 +128,7 @@ export default function Workspace({
 
       <div className="flex flex-wrap gap-2">
         {!options && <button onClick={() => attempt(false)} disabled={busy} className={second}>Run</button>}
-        {python && <button onClick={() => type(indent)} className={second}>Indent</button>}
+        {!options && <button onClick={() => type(indent)} className={second}>Indent</button>}
         <button onClick={() => attempt(true)} disabled={busy || (options && choice === undefined)} className={main}>{busy ? "Checking…" : "Submit"}</button>
         {!options && <button onClick={() => window.confirm("Clear your code and start again?") && setCode(resetCode)} disabled={busy} className={second}>Start again</button>}
       </div>
@@ -138,7 +152,7 @@ export default function Workspace({
             return (
               <li key={i} className="rounded-lg border border-line bg-surface p-3">
                 <p className="flex justify-between gap-3"><span>Case {i + 1}{c.hidden && ", hidden"}</span><span className={passed === undefined ? "text-ink-faint" : passed ? "text-good" : "text-bad"}>{passed === undefined ? "Not checked" : passed ? "Passed" : "Failed"}</span></p>
-                {!c.hidden && !program && <p className="mt-2 break-words font-mono text-xs text-ink-faint">{functionName}({c.args.map(show).join(", ")}) should give {show(c.expected)}{out && <><br />Yours gave {out.error ?? out.shown ?? show(out.value)}</>}</p>}
+                {!c.hidden && !program && <p className="mt-2 break-words font-mono text-xs text-ink-faint">{functionName}({c.args.map(show).join(", ")}) should give {show(c.expected)}{out && <><br />{out.error ? <span className="text-bad">{out.error}</span> : <>Yours gave {out.shown ?? show(out.value)}</>}</>}</p>}
                 {!c.hidden && program && (
                   <dl className="mt-2 space-y-2 text-xs text-ink-faint">
                     {c.args[0] !== "" && <Lines name="Input" text={c.args[0]} />}

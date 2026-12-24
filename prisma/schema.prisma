@@ -29,6 +29,7 @@ enum Track {
   PYTHON
   DATA
   AI
+  STEM
 }
 
 enum Difficulty {
@@ -164,6 +165,7 @@ model Student {
   termJoined String?
   email      String?
   phone      String?
+  // There is one club. These two are no longer asked for or shown; they stay so that older answers are not lost.
   innovation Boolean       @default(true)
   ai         Boolean       @default(false)
   status     StudentStatus @default(PENDING)

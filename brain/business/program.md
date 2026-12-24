@@ -34,3 +34,7 @@ A free program for Ugandan secondary school students to build digital skills, cr
 - **Email:** contact@alfinega.com
 - **Phone:** +256 747 113 059
 - **Location:** Makindye, Kampala, Uganda
+
+## Amendment, 2026-12-24
+
+The table above lists an AI Club. The owner has since said that there is one club, Innovation Club, which brings AI into its lessons (D-2026-12-24-26). The older rows stay as history.

@@ -44,11 +44,6 @@ export default async function RegisterPage() {
             <Field label="Phone" name="phone" type="tel" autoComplete="tel" />
             <Field label="Email" name="email" type="email" autoComplete="email" />
           </div>
-          <fieldset className="flex flex-wrap gap-6">
-            <legend className="mb-2 text-sm text-ink-muted">Clubs</legend>
-            <Check label="Innovation Club" name="innovation" defaultChecked />
-            <Check label="AI Club" name="ai" />
-          </fieldset>
           <div className="absolute -left-[9999px]" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
           <Check label="My details are correct and I agree to the terms of participation" name="agree" required />
           <p className="text-sm text-ink-faint">Read the <Link href="/terms" className={linkClass}>terms of participation</Link>.</p>

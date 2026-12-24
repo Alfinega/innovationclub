@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { db } from "../src/lib/db";
 import { LESSONS } from "../content/lessons";
-import { CODE, QUIZZES, RESOURCES } from "../content/challenges";
+import { ALL_QUIZZES, CODE, RESOURCES } from "../content/challenges";
 
 /** Adds the starter lessons, challenges and books that are missing. It never changes one that exists. */
 export async function seedContent() {
@@ -11,12 +11,12 @@ export async function seedContent() {
     skipDuplicates: true,
   });
   const ids = new Map((await db.lesson.findMany({ select: { id: true, slug: true } })).map((l) => [l.slug, l.id]));
-  const base = ({ slug, title, track, difficulty, prompt, explanation, lesson }: (typeof QUIZZES | typeof CODE)[number]) => ({
+  const base = ({ slug, title, track, difficulty, prompt, explanation, lesson }: (typeof ALL_QUIZZES | typeof CODE)[number]) => ({
     slug, title, track, difficulty, prompt, explanation, published: true, lessonId: lesson ? ids.get(lesson) ?? null : null,
   });
   const challenges = await db.challenge.createMany({
     data: [
-      ...QUIZZES.map((q) => ({ ...base(q), kind: "QUIZ" as const, options: q.options, answer: q.answer })),
+      ...ALL_QUIZZES.map((q) => ({ ...base(q), kind: "QUIZ" as const, options: q.options, answer: q.answer })),
       ...CODE.map((c) => ({ ...base(c), kind: "CODE" as const, functionName: c.functionName || null, starterCode: c.starterCode, cases: c.cases as unknown as Prisma.InputJsonValue })),
     ],
     skipDuplicates: true,

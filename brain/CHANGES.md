@@ -45,3 +45,24 @@ Earlier changes are in [[changelog/_index]].
 - **Effect:** 25 Python challenges were added, 48 in all. No table changed, and accounts, lessons and older challenges are the same as before.
 - **To go back:** redeploy `7411a95` in Vercel, and hide the 25 Python challenges, because that version would try to run them as JavaScript.
 - **Checks:** V-2026-12-24-05.
+
+## C-2026-12-24-06: more JavaScript, a STEM subject, clearer JavaScript errors
+
+- **Asked for by the owner** on 2026-12-24 at 15:56 Kampala ("add js and stem to the list"). Built for a preview. Going live needs a separate yes.
+- **New files:** `content/javascript-challenges.ts` (26 challenges), `content/stem-challenges.ts` (40 questions), `tests/stem.test.ts`, migration `20261224131500_stem_subject`.
+- **Changed:** `src/lib/runner.ts`, the challenge page, `src/lib/format.ts`, `content/challenges.ts`, `scripts/seed-content.ts`, `prisma/schema.prisma`.
+- **What a student sees:** 34 JavaScript code challenges in place of 8, easy to hard. A STEM subject with ten questions each in physics, chemistry, biology and maths, open from the first day. JavaScript mistakes now give the line, the reason and a hint, as Python's do.
+- **Decisions:** D-2026-12-24-23 to 25. **Risks:** R-2026-12-24-14, 15. **Checks:** V-2026-12-24-06.
+
+## C-2026-12-24-07: an admin account reset on the live site
+
+- **Asked for by the owner** on 2026-12-24 at 15:57 Kampala ("Reset it"). One account got a new one-time code, its earlier code stopped working, and no other account changed. It is in the activity log. The code went to the owner only.
+
+## C-2026-12-24-08: one club, no choice on forms, and JavaScript and STEM go live
+
+- **Asked for by the owner** on 2026-12-24 at 16:34 Kampala: "both now, but remove the selection for ai club and innovation club from all forms because, its the innovation club that intergrates ai into the lessons".
+- **Changed:** the registration form and its action, the form a patron uses to add or edit a student, the students table (its Clubs column is gone), and the invented people for previews. New students belong to Innovation Club without being asked.
+- **Kept:** the two old columns and every value in them. Nothing reads them any more, and editing a student leaves them alone.
+- **Also:** what a student typed is put back if a run closes the tab (`Workspace.tsx`).
+- **Goes live with:** C-2026-12-24-06.
+- **Decision:** D-2026-12-24-26. **Risk:** R-2026-12-24-16. **Checks:** V-2026-12-24-07.

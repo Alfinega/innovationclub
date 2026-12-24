@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LESSONS } from "../content/lessons";
-import { CODE, JAVASCRIPT_CODE, QUIZZES } from "../content/challenges";
+import { ALL_QUIZZES, CODE } from "../content/challenges";
 import { judge } from "../src/lib/rules";
 
 const slugs = new Set(LESSONS.map((l) => l.slug));
 
 test("every slug is used once and every lesson link exists", () => {
   assert.equal(slugs.size, LESSONS.length);
-  const all = [...QUIZZES, ...CODE];
+  const all = [...ALL_QUIZZES, ...CODE];
   assert.equal(new Set(all.map((c) => c.slug)).size, all.length);
   for (const c of all) assert.ok(!c.lesson || slugs.has(c.lesson), c.slug);
   for (let t = 1; t <= 6; t++) assert.ok(LESSONS.some((l) => l.trimester === t), `trimester ${t}`);
@@ -19,13 +19,13 @@ test("lesson code fences are closed", () => {
 });
 
 test("each quiz has one right answer among different choices", () => {
-  for (const q of QUIZZES) {
+  for (const q of ALL_QUIZZES) {
     assert.ok(q.options[q.answer], q.slug);
     assert.equal(new Set(q.options).size, q.options.length, q.slug);
   }
 });
 
-for (const c of JAVASCRIPT_CODE) {
+for (const c of CODE.filter((x) => x.track === "JAVASCRIPT")) {
   test(`the model answer passes "${c.title}", and the starting code does not`, () => {
     const run = (code: string) => {
       const fn = new Function(`${code}\nreturn ${c.functionName};`)();

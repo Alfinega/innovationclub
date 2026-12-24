@@ -43,7 +43,6 @@ export async function register(_: Result, data: FormData): Promise<Result> {
           schoolId: school.id, firstName, lastName, className, email, phone,
           otherNames: f.opt("otherNames", 80), gender: f.opt("gender", 10), stream: f.opt("stream", 40),
           boarding: day === "yes" ? true : day === "no" ? false : null, termJoined: f.opt("termJoined", 10),
-          innovation: f.yes("innovation"), ai: f.yes("ai"),
         },
       });
       const staff = await db.user.findMany({

@@ -28,3 +28,5 @@ Validates input, generates a UUID `student_id`, inserts into PostgreSQL, and ren
 
 ### `GET /makss/zayed/soilSkeleton`
 Renders the Vascular Earth Initiative showcase page. Publicly accessible, no auth required. No DB queries — static content only.
+
+**Amendment, 2026-12-24:** the club checkboxes are gone from every form (D-2026-12-24-26).

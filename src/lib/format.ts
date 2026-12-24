@@ -23,7 +23,7 @@ export function kampala(value: string) {
 export const kampalaField = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 16);
 
 export const TRACKS = {
-  COMPUTING: "Computing", WEB: "HTML and CSS", JAVASCRIPT: "JavaScript", PYTHON: "Python", DATA: "Data", AI: "AI",
+  COMPUTING: "Computing", WEB: "HTML and CSS", JAVASCRIPT: "JavaScript", PYTHON: "Python", DATA: "Data", AI: "AI", STEM: "STEM",
 } as const;
 export const ROLES = { ADMIN: "Admin", OPERATOR: "School operator", PATRON: "Patron", STUDENT: "Student" } as const;
 export const CLASSES = ["Senior 1", "Senior 2", "Senior 3", "Senior 4", "Senior 5", "Senior 6"];
