@@ -121,3 +121,12 @@ Amendment to C-2026-12-24-09, 2026-12-24: the line "Not included, though EDUCOM 
 - **New files:** `src/components/{NavWait,ShareLink,NoSchool,TickAll}.tsx`, `src/app/dashboard/error.tsx`.
 - **Decisions:** D-2026-12-24-41. **Checks:** V-2026-12-24-11.
 - **Also mended:** on a computer, Home opened part of the way down after signing in or by its link. Its parts now sit in one box, and links no longer scroll smoothly between pages (`data-scroll-behavior` on the page). All 61 menu moves of four roles open at the top.
+
+## C-2026-12-24-13: live classes, the new design and the home pages go live together
+
+- **Approved by the owner** on 2026-12-24 at 17:53 Kampala, "push straight to production", and at 17:59, "release all that at once, not piece by piece". Pull request 5 was merged as `7c679d2` at 19:18.
+- **Goes live:** C-2026-12-24-09 to 12.
+- **Before:** a copy of the live database was made, S-2026-12-24-07.
+- **Effect:** two migrations ran. Accounts, lessons and challenges are the same as before.
+- **To go back:** redeploy `34bb607` in Vercel. That version ignores the new columns and tables, so the database can stay as it is.
+- **Checks:** V-2026-12-24-12.
