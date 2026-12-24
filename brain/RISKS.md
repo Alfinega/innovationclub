@@ -55,3 +55,13 @@
 |---|---|---|---|
 | R-2026-12-24-22 | The prize page looks different from the day the application was sent: same address and words, new colours and letters | Low, the owner decides | Told to the owner before going live |
 | R-2026-12-24-23 | The still pictures of the hill are made from the 3D model. If the model changes, they must be made again | Low | Noted here. The six files are `public/hill/1.webp` to `6.webp` |
+
+## Amendment, 2026-12-24, the rest of the class features
+
+| ID | Risk | Size | What is done about it |
+|---|---|---|---|
+| R-2026-12-24-24 | A student who changes the page's code could go on hearing one person for a while after being moved to another room, because the sound already agreed is not cut by the server | Low | Removing a student does cut everything at the service |
+| R-2026-12-24-25 | A message about self-harm in the chat is not brought to anyone's attention | Medium | Staff read the chat in class. An alert needs a named person first, the owner decides |
+| R-2026-12-24-26 | A word filter misses new spellings and other languages | Medium | It is a help, not a guard. Staff can hide a message, pause the chat and remove a student |
+
+R-2026-12-24-21 is reduced: there is a word filter now.

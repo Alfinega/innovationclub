@@ -94,3 +94,29 @@ Earlier changes are in [[changelog/_index]].
 - **Decisions:** D-2026-12-24-32 to 36. **Risks:** R-2026-12-24-22, 23. **Checks:** V-2026-12-24-09.
 
 Amendment to C-2026-12-24-09 and 10, 2026-12-24 at 17:53 Kampala: the owner added the keys and said "push straight to production", for live classes and the new design together, and for the rest of EDUCOM's live class features as they are built. `scripts/check-live-keys.ts` is new: the build log says whether the four settings are there and whether Cloudflare accepts them, never a value.
+
+Amendment to C-2026-12-24-09, 2026-12-24: the line "Not included, though EDUCOM has them: whiteboard, breakout rooms, waiting room" no longer holds. They are built, see C-2026-12-24-11.
+
+## C-2026-12-24-11: the rest of EDUCOM's live class features
+
+- **Asked for by the owner** on 2026-12-24 at 17:53 Kampala ("i need all the features that were in the educom live here ... push straight to production") and 17:59 ("release all that at once, not piece by piece").
+- **New for staff:** a whiteboard (pen, eraser, shapes, text, graphs, undo, kept with the class), breakout rooms with sharing out and visiting, a waiting room, open microphones, a class for some classes only, staff meetings students never see, an agenda, starting a class now without planning it.
+- **New for everyone in a class:** full screen, a sound meter, a connection check with details, and a word filter on the chat.
+- **New files:** `src/lib/board.ts`, `src/lib/word-filter.ts`, `src/app/class/[id]/{Board,Stage,Panels,Signal}.tsx`, `look.ts`, `tests/board.test.ts`, migration `20261224190000_class_rooms_and_board`.
+- **Database:** six new columns on `club_sessions`, two on `live_seats`, one on `live_messages`, and a new table `live_strokes`. Nothing dropped.
+- **Mended while testing against Cloudflare itself:** a picture never came back after the camera had been off, or after a student went from Sound only to a picture. The service gives a new picture the place an old one left, and that place stayed closed on the student's side. In `rtc.ts`.
+- **Not included, with the reason:** joining by a parent for a child (no parent accounts here), a lesson's subject (sessions have none), safeguarding cases and alerts, a switch for a whole school, the app and API addresses, translations.
+- **Not recorded.** EDUCOM's live classes have no recording either.
+- **Decisions:** D-2026-12-24-37 to 40. **Risks:** R-2026-12-24-24 to 26. **Checks:** V-2026-12-24-10.
+
+## C-2026-12-24-12: a home page for each role, and tables that fit a phone
+
+- **Asked for by the owner** on 2026-12-24 at 18:12 Kampala: "think about the ui and ux of the dashdoards too".
+- **Student:** a class that is live comes first, then the next lesson and work due. Work that is late but can still be handed in stays there for 14 days.
+- **Patron:** what waits, the next session with "Start the class" once it may start, then who has been quiet for a week, by name.
+- **Operator:** the same for the school, and each patron with the day they were last here.
+- **Admin:** problems across schools first (no patron, new school names, registrations waiting), schools with problems at the top, totals last. An empty site shows three steps to get going.
+- **Everywhere:** long tables turn into cards on a phone, so no column is hidden. A button at the top of a long list leads to its form. Registrations can be ticked all at once. A link to the form with the school filled in can be copied. A thin line shows that a page is on its way, and a page that fails says what to do.
+- **Presses:** starting today's class 4 before, 2 now. Accepting many registrations: one tick for each before, 3 presses in all now. Seeing whether patrons have signed in: 3 before, none now.
+- **New files:** `src/components/{NavWait,ShareLink,NoSchool,TickAll}.tsx`, `src/app/dashboard/error.tsx`.
+- **Decisions:** D-2026-12-24-41. **Checks:** V-2026-12-24-11.

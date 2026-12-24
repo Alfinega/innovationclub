@@ -41,3 +41,11 @@ To update Python: change the version in `package.json`, then `PYTHON_BUILD` and 
 ## Amendment, 2026-12-24, the front page scene
 
 `src/components/hill/model.ts` holds the shapes, `scene.ts` draws them with plain WebGL and only while something moves, and `Hill.tsx` shows the still picture first and starts the scene when the page is quiet. No 3D package is used any more.
+
+## Amendment, 2026-12-24, whiteboard, rooms and home pages
+
+`board.ts` reads each drawing step a page sends, and rebuilds the board from the steps in `live_strokes`, so someone who joins late sees the same board. Rooms are a number on `live_seats` (0 is the class itself) and on `live_messages`. `live-rules.ts` holds who hears whom. `word-filter.ts` runs on the server before a message is kept.
+
+The class page is split: `Room.tsx` holds the logic, `Stage.tsx` the picture or the board, `Panels.tsx` people, rooms and chat, `Signal.tsx` the connection check, `rtc.ts` the link to the service.
+
+A table marked as cards (`Table` in `src/components/ui.tsx`) takes each cell's label from its column heading on a phone.

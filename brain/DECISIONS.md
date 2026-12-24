@@ -70,3 +70,13 @@
 | D-2026-12-24-34 | Light colours first, dark by the device or by choice | It is read outdoors. The dark page looked like many others |
 | D-2026-12-24-35 | Home pages lead with the next thing to do, and numbers come after | Numbers told people how they stood, not what to do |
 | D-2026-12-24-36 | Gold is only for points and demo day, blue means "you can press this" | A colour that means one thing can be read at a glance |
+
+## Amendment, 2026-12-24, the rest of the class features and the home pages
+
+| ID | Decision | Why |
+|---|---|---|
+| D-2026-12-24-37 | The server decides who is in which room, who waits and who may draw. A page is told only about people it may see and hear | Same rule as D-28 |
+| D-2026-12-24-38 | Breakout rooms are off until staff open them, staff can visit any room, and chat in a room is kept with the class | Children are never alone with each other unseen |
+| D-2026-12-24-39 | The word filter stops a message and tells the student why. It raises no alarm | An alarm needs someone whose job it is to answer it. Nobody has that job here yet |
+| D-2026-12-24-40 | A staff meeting is a session students never see, and every member of staff in it can run it | The club's staff meetings are small |
+| D-2026-12-24-41 | Each role's home answers what that person came to do on the first phone screen. Numbers come last | Continues D-35 |
